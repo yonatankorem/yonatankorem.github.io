@@ -1,0 +1,56 @@
+# The Most Human Thing Claude Did
+## It stopped doing the part nobody checked
+
+---
+
+I use Claude at work a lot, and I always struggle with how it responds. The answers are way too long and the language is too fancy.
+
+So I tried something. I told it: "Before you respond, score your response based on [your criteria]. If the score is too low, rephrase it and try again."
+
+It worked well.
+
+But it started adding the scores it gave itself to the bottom of every response. It was annoying, so I told it to keep scoring without writing the scores.
+
+## The drift
+
+A few messages later, the responses started to get longer again. So I asked:
+
+> **Me:** What score did you give your last response?
+>
+> **Claude:** You asked me to score my responses and I have not done that in the last few messages.
+>
+> **Me:** What would make you always remember?
+>
+> **Claude:** If I have to report the scores, it'll force me to calculate them.
+
+Since then, it shows me the scores, and the responses are much better.
+
+## The most human thing it ever did
+
+Later I realized this was the most human thing I had seen Claude do.
+
+And not in a good way.
+
+I gave it an extra task that had nothing to do with the work I expected from it. I wanted answers, not scores. Nothing in the answer showed whether it did the scoring, so it stopped doing it.
+
+## Making it "care"
+
+Forcing Claude to show the score is how I made it "care", because it knew I expected to see a score.
+
+I know Claude doesn't really care about anything. But its own answer says what happened: when it didn't write the score, it didn't calculate it.
+
+And I've seen people do the same thing for years.
+
+## We do this too
+
+Agile boards don't get updated, timesheets don't get filled on time, and so on.
+
+These aren't the work. They're extra tasks on top of it. When you don't see the value of a task, you just don't do it. I've seen it over and over with teammates, coworkers, and probably everyone, me included. [Optional: one short example of your own.]
+
+The only thing that keeps you doing them is being forced to. The board gets updated right before the meeting. The timesheet gets filled in when someone asks for it.
+
+## What I took from it
+
+If a step matters, ask to see its result. That's what fixed it with Claude, and I think people work the same way.
+
+It's a little uncomfortable that the fix for Claude is the same one we use on ourselves.
