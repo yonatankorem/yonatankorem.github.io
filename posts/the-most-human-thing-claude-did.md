@@ -15,7 +15,7 @@ So I gave it a KPI: how happy would I be with this answer, as a number. I told i
 > - **Clear and simple language:** Use common, day-to-day words, or widely accepted technical terms if needed.
 > - **To the point:** Use the most direct path from point A to B. Avoid restating or repeating ideas.
 >
-> If the score is too low, rephrase it and try again.
+> Score each one on a scale of 1-10. If the average score is less than 7.3, you must rephrase your entire response and try again.
 
 It worked well.
 
