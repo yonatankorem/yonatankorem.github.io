@@ -28,22 +28,10 @@ A few messages later, the responses started to get longer again. So I asked:
 > **Me:** What score did you give your last response?
 >
 > **Claude:** You asked me to score my responses and I have not done that in the last few messages.
->
-> **Me:** What would make you always remember?
->
-> **Claude:** If I have to report the scores, it'll force me to calculate them.
-
-Since then, it shows me the scores, and the responses are much better.
 
 ## Why it stopped
 
 Later I realized this was the most human thing I had seen Claude do. I gave it an extra task that had nothing to do with the work I expected from it. I wanted answers, not scores. Nothing in the answer showed whether it did the scoring, so it stopped doing it.
-
-## Making it "care"
-
-Forcing Claude to show the score is how I made it "care", because it knew I expected to see a score.
-
-I know Claude doesn't really care about anything. But I saw what happened: when the scores disappeared, the answers got longer. When the scores came back, the answers got better.
 
 ## We do this too
 
@@ -53,8 +41,22 @@ These are all extra tasks on top of the actual work. When you don't see the valu
 
 The only thing that keeps you doing them is being forced to. I update my JIRA board right before the meeting. When I had to log hours per ticket, I reconstructed Monday on Thursday, and somehow it always added up to eight. I've filled mandatory ticket fields with whatever let me hit save, and clicked "next" through compliance training until I got to the quiz.
 
-## What I took from it
+## Making it "care"
 
-If a step matters, ask to see its result. That's what fixed it with Claude, and I think people work the same way.
+With Claude, I just asked what would fix it:
 
-So the fix for Claude is the same one we use on ourselves. A score on the page doesn't prove the work was done. My hours always added up to eight, too.
+> **Me:** What would make you always remember?
+>
+> **Claude:** If I have to report the scores, it'll force me to calculate them.
+
+I know Claude doesn't really care about anything. But it is built to please, and a score I never see does nothing to please me. When the score is part of the response, it is part of what I'm judging, so now there is a reason to do it.
+
+Since then, it shows me the scores, and the responses are much better.
+
+## Now try it on people
+
+Making the work visible was enough for Claude because it wants to please me. People need a better reason. When I was forced to show my hours, you got eight, every time.
+
+Everyone complains about the daily standup. They don't see the value in it, so for them it's a hassle and a waste of time. You can make it mandatory, and they will show up and say whatever gets them back to work.
+
+So change it. Find out what would make those 15 minutes worth it for the people in the meeting, and do that instead. Make it provide value to everyone.
