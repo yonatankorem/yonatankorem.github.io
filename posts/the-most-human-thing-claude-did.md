@@ -37,11 +37,7 @@ Since then, it shows me the scores, and the responses are much better.
 
 ## The most human thing it ever did
 
-Later I realized this was the most human thing I had seen Claude do.
-
-And not in a good way.
-
-I gave it an extra task that had nothing to do with the work I expected from it. I wanted answers, not scores. Nothing in the answer showed whether it did the scoring, so it stopped doing it.
+Later I realized this was the most human thing I had seen Claude do. I gave it an extra task that had nothing to do with the work I expected from it. I wanted answers, not scores. Nothing in the answer showed whether it did the scoring, so it stopped doing it.
 
 ## Making it "care"
 
