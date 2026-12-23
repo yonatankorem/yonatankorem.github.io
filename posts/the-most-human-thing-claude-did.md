@@ -1,5 +1,5 @@
 # The Most Human Thing Claude Did
-## It stopped doing the part nobody checked
+## It stopped doing the part it saw no value in
 
 ---
 
@@ -37,7 +37,7 @@ I gave it an extra task that had nothing to do with the work I expected from it.
 
 Forcing Claude to show the score is how I made it "care", because it knew I expected to see a score.
 
-I know Claude doesn't really care about anything. But its own answer says what happened: when it didn't write the score, it didn't calculate it.
+I know Claude doesn't really care about anything. But I saw what happened: when the scores disappeared, the answers got longer. When the scores came back, the answers got better.
 
 And I've seen people do the same thing for years.
 
@@ -45,12 +45,12 @@ And I've seen people do the same thing for years.
 
 Agile boards don't get updated, timesheets don't get filled on time, and so on.
 
-These aren't the work. They're extra tasks on top of it. When you don't see the value of a task, you just don't do it. I've seen it over and over with teammates, coworkers, and probably everyone, me included. [Optional: one short example of your own.]
+These aren't the work. They're extra tasks on top of it. When you don't see the value of a task, you just don't do it. I've seen it over and over with teammates, coworkers, and probably everyone, me included.
 
-The only thing that keeps you doing them is being forced to. The board gets updated right before the meeting. The timesheet gets filled in when someone asks for it.
+The only thing that keeps you doing them is being forced to. I update my JIRA board right before the meeting. When I had to log hours per ticket, I reconstructed Monday on Thursday, and somehow it always added up to eight. I've filled mandatory ticket fields with whatever let me hit save, and clicked "next" through compliance training until I got to the quiz.
 
 ## What I took from it
 
 If a step matters, ask to see its result. That's what fixed it with Claude, and I think people work the same way.
 
-It's a little uncomfortable that the fix for Claude is the same one we use on ourselves.
+It's a little uncomfortable that the fix for Claude is the same one we use on ourselves. A score on the page doesn't prove the work was done. My hours always added up to eight, too.
