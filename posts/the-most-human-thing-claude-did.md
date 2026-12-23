@@ -5,7 +5,9 @@
 
 I use Claude at work a lot, and I always struggle with how it responds. The answers are way too long and the language is too fancy.
 
-So I tried something. I told it: "Before you respond, score your response based on [your criteria]. If the score is too low, rephrase it and try again."
+LLMs are built to please. Part of their training is people rating their answers, and they learn to give the kind of answers people rate highly. But those people aren't me. Claude is trying to please *someone*, it just doesn't know what I like.
+
+So I gave it a KPI: how happy would I be with this answer, as a number. I told it: "Before you respond, score your response based on [your criteria]. If the score is too low, rephrase it and try again."
 
 It worked well.
 
