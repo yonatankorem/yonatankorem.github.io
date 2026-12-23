@@ -7,7 +7,15 @@ I use Claude at work a lot, and I always struggle with how it responds. The answ
 
 LLMs are built to please. Part of their training is people rating their answers, and they learn to give the kind of answers people rate highly. But those people aren't me. Claude is trying to please *someone*, it just doesn't know what I like.
 
-So I gave it a KPI: how happy would I be with this answer, as a number. I told it: "Before you respond, score your response based on [your criteria]. If the score is too low, rephrase it and try again."
+So I gave it a KPI: how happy would I be with this answer, as a number. I told it:
+
+> Before you respond, score your response based on these criteria:
+>
+> - **Concise:** Use fewer words to convey the message.
+> - **Clear and simple language:** Use common, day-to-day words, or widely accepted technical terms if needed.
+> - **To the point:** Use the most direct path from point A to B. Avoid restating or repeating ideas.
+>
+> If the score is too low, rephrase it and try again.
 
 It worked well.
 
