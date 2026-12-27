@@ -29,7 +29,7 @@ A few messages later, the responses started to get longer again. So I asked:
 >
 > **Claude:** You asked me to score my responses and I have not done that in the last few messages.
 
-## Why it stopped
+## It kinda forgot
 
 Later I realized this was the most human thing I had seen Claude do. I gave it an extra task that had nothing to do with the work I expected from it. I wanted answers, not scores. Nothing in the answer showed whether it did the scoring, so it slowly reverted back.
 
