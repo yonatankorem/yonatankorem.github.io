@@ -1,2 +1,3 @@
 - How to interview engineers in the age of AI?
+- Being the most experienced person joining an existing team: when to raise an idea, and why there's no rule for the timing. (Parked: needs a concrete story of a right idea at the wrong moment. Keep it general, not about a specific company.)
 - 
