@@ -8,6 +8,9 @@ const SITE = 'https://yonatankorem.github.io';
 const AUTHOR = 'Yonatan Korem';
 const TAGLINE = 'Software architect writing about software design and working with AI agents.';
 
+// The GoatCounter site code (the xxx in xxx.goatcounter.com). Empty means no analytics.
+const GOATCOUNTER = '';
+
 const read = (path) => readFileSync(path, 'utf8');
 const readJson = (path) => JSON.parse(read(path));
 const write = (path, content) => {
@@ -48,6 +51,9 @@ function writePage({ path, title, description, type = 'website', head = '', cont
         type,
         head,
         content,
+        analytics: GOATCOUNTER
+            ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>`
+            : '',
     };
     const html = template
         .replace(/\{\{(\w+)\}\}/g, (_, key) => values[key])
