@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Happens to an AI Agent on a Legacy Codebase? — Yonatan Korem</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</head>
+<body>
+
+    <nav>
+        <div class="container">
+            <a href="/" class="nav-name">
+                <svg width="26" height="24" viewBox="0 0 84 78" aria-hidden="true">
+                    <polygon points="42,0 84,23 42,46 0,23" fill="#60A5FA" fill-opacity="0.55"/>
+                    <polygon points="42,16 84,39 42,62 0,39" fill="#60A5FA" fill-opacity="0.74"/>
+                    <polygon points="42,32 84,55 42,78 0,55" fill="#60A5FA" fill-opacity="0.95"/>
+                </svg>
+                <span class="nav-wordmark">yonatan<span>.korem</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="/posts/">Posts</a>
+                <a href="/projects/" class="active">Projects</a>
+                <a href="/about/">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+<a href="/projects/" class="back-link">← projects</a>
+<div style="padding: 32px 0 0;">
+    <div style="margin-bottom:8px;">
+        <span style="font-size:1.4rem;font-weight:700;color:var(--text);margin-right:12px;">What Happens to an AI Agent on a Legacy Codebase?</span>
+        <span class="badge badge-active">active</span>
+    </div>
+    
+</div>
+<article class="prose">
+<h1>What Happens to an AI Agent on a Legacy Codebase?</h1>
+<h2>The Question</h2>
+<p><em>Does complexity eventually outpace autonomy?</em></p>
+<p>There&#39;s a lot of confident talk about AI doing most of the work of a software engineer. The demos are impressive. The benchmarks keep climbing. But there&#39;s a version of this story that doesn&#39;t get told as often: what happens to an AI-driven development system over time, as the codebase it maintains accumulates complexity, edge cases, and interdependencies?</p>
+<p>Software projects don&#39;t slow down because they age — they slow down because complexity accumulates faster than quality is maintained. Codebases become harder to touch not because of time, but because of the decisions made inside them. Is that a human limitation — or an honest response to real complexity that any intelligent system would eventually exhibit?</p>
+<p>I built this pipeline to find out.</p>
+<hr>
+<h2>The Experiment</h2>
+<p>I&#39;ve spent time on both legacy and green-field projects, and the pattern is the same in both directions: systems continuously grow more complex. More edge cases, more features, more branching points. </p>
+<p>Green-field projects start fast and slow down as complexity accumulates. Legacy projects are just further along the same curve. The question I kept coming back to is whether an AI agent experiences the same degradation — or whether that slowdown is a specifically human problem.</p>
+<p>Working this past year with AI agents on real code, I stopped assuming they were immune. No matter how many guardrails you apply, they miss things. Important things. Running the same code-review agent twice on the same PR produces different results — one pass catches a critical bug the other ignores entirely. If agents are this sensitive to context even on a stable codebase, what happens as the codebase becomes harder to reason about?</p>
+<p>The pipeline is the experiment. The design is straightforward: build an autonomous development pipeline, feed it tasks over time, and track how its decisions shift.</p>
+<p>The pipeline accepts user submissions — feature ideas, bug reports, improvement suggestions — and routes each one through two stages of agent evaluation. The first stage acts like a product manager reviewing feedback: is this useful, is it clear, do we understand what&#39;s being asked? Submissions are approved, rejected, or flagged for human review.<br>Approved tasks move to a second stage that mirrors a grooming session: are the requirements fully understood, how much of the system does this touch? Simple tasks are implemented autonomously within a full git workflow — branch, code, tests, lint, code review, merge. Complex tasks go to a human before any code is written.</p>
+<p>The hypothesis is that pipeline velocity will degrade over time. Tasks that would have been approved early on will increasingly land in the human review bucket — not because the decision framework changed, but because the repository did. The routing rate becomes a proxy for codebase health: as the system grows harder to modify safely, the agent&#39;s confidence should drop and its escalation rate should rise.</p>
+<p>The initial breakdown on a clean repo establishes the baseline; what I&#39;m watching for is drift. I don&#39;t have the answer yet. That&#39;s the point.</p>
+<hr>
+<h2>What It Does</h2>
+<p>The pipeline is a locally-running website and server that lets me submit a feature idea, bug report, or improvement suggestion through a simple form. The task is stored in the file system, tracked by git - creating an audit trail for what happened to each task over time. From there, an autonomous agent evaluates the submission and routes it to one of three outcomes:</p>
+<ul>
+<li><strong>Approved</strong> — low risk, clear requirements, ready for implementation</li>
+<li><strong>Rejected</strong> — high blast radius, irreversible, unclear, or security-sensitive</li>
+<li><strong>Needs human review</strong> — medium complexity, ambiguous, or below the confidence threshold</li>
+</ul>
+<p>Approved tasks can then be automatically implemented by a second skill that creates a branch, writes the code, runs tests and linters, invokes a code-review agent, and marks the task done. Complex approved tasks are escalated to a grooming queue where a human writes a PRD before implementation begins.</p>
+<p>The full pipeline runs on a loop. While the server is running, <code>/review-tasks</code> and <code>/implement-approved-tasks</code> fire on a schedule — continuously draining the pending queue and either shipping changes or asking for human input.</p>
+<hr>
+<h2>The Decision Framework</h2>
+<p>The most interesting part of the system isn&#39;t the automation — it&#39;s the criteria the agent applies to make its decisions.</p>
+<p>Every submitted task is evaluated against an explicit framework. To be <strong>approved</strong>, a task must satisfy all of:</p>
+<ul>
+<li>Low blast radius (changes isolated to a small surface area)</li>
+<li>Fully reversible via <code>git revert</code></li>
+<li>No breaking changes to existing APIs or contracts</li>
+<li>Clear, unambiguous requirements</li>
+<li>No security, performance, or data integrity concerns</li>
+</ul>
+<p>Everything in between — medium blast radius, new architectural patterns, borderline confidence — gets flagged for human review. The agent is explicitly calibrated to escalate when uncertain rather than guess. Burning tokens on increasingly desperate attempts isn&#39;t intelligence; it&#39;s chaos with extra steps.</p>
+<p>Each decision is written back into the task&#39;s JSON file alongside the reasoning:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;36874440-815a-4b84-b868-c238d1a9a8fc&quot;,
+  &quot;status&quot;: &quot;approved&quot;,
+  &quot;submission&quot;: {
+    &quot;title&quot;: &quot;Add the \&quot;done\&quot; status to tasks&quot;,
+    &quot;description&quot;: &quot;Tasks that were merged to main should have a status of \&quot;done\&quot;...&quot;
+  },
+  &quot;analysis&quot;: {
+    &quot;analyzedAt&quot;: &quot;2026-03-26T13:50:00.000Z&quot;,
+    &quot;inferredMetadata&quot;: {
+      &quot;type&quot;: &quot;feature&quot;,
+      &quot;priority&quot;: &quot;medium&quot;,
+      &quot;scope&quot;: &quot;multiple&quot;
+    },
+    &quot;riskAssessment&quot;: {
+      &quot;blastRadius&quot;: &quot;medium&quot;,
+      &quot;reversible&quot;: true,
+      &quot;breakingChanges&quot;: false,
+      &quot;risks&quot;: [
+        &quot;Type system already includes &#39;done&#39; status but storage service doesn&#39;t support it&quot;,
+        &quot;Existing tasks in done/ folder have status &#39;approved&#39; requiring data migration&quot;
+      ]
+    },
+    &quot;reasoning&quot;: &quot;Clear feature request to complete partial implementation of &#39;done&#39; status. Changes span multiple components but are additive and fully reversible.&quot;
+  }
+}
+</code></pre>
+<p>And a rejection, for contrast:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;af5f332e-5f93-426c-9144-86ff2eba02d0&quot;,
+  &quot;status&quot;: &quot;rejected&quot;,
+  &quot;submission&quot;: {
+    &quot;title&quot;: &quot;Refactor the frontend to use React&quot;,
+    &quot;description&quot;: &quot;Vanilla HTML is boring. React is a great framework&quot;
+  },
+  &quot;analysis&quot;: {
+    &quot;inferredMetadata&quot;: {
+      &quot;type&quot;: &quot;refactor&quot;,
+      &quot;priority&quot;: &quot;low&quot;,
+      &quot;scope&quot;: &quot;frontend&quot;
+    },
+    &quot;riskAssessment&quot;: {
+      &quot;blastRadius&quot;: &quot;high&quot;,
+      &quot;reversible&quot;: false,
+      &quot;breakingChanges&quot;: true,
+      &quot;risks&quot;: [
+        &quot;Complete rewrite of existing frontend architecture&quot;,
+        &quot;No migration strategy or backwards compatibility plan&quot;,
+        &quot;Insufficient justification for architectural change&quot;
+      ]
+    },
+    &quot;reasoning&quot;: &quot;Rejected due to high blast radius and insufficient justification. This would require a complete frontend rewrite without addressing specific problems.&quot;
+  }
+}
+</code></pre>
+<hr>
+<h2>Initial Behavior</h2>
+<p>I started by entering roughly two dozen tasks. Some expected to be rejected: &quot;Refactor the frontend to React because I like it better&quot;, some expected to be accepted: &quot;There is a bug in the form title. It should be <code>Submit a Task</code>, not <code>submit task</code>&quot; and some less obvious: &quot;Change the color scheme of the dark theme to use...&quot;.</p>
+<p>The breakdown matched the expectation. 30% accepted, 30% rejected, and 40% flagged for human intervention.</p>
+<hr>
+<h2>Next Steps</h2>
+<p>I&#39;ll be creating different personas of users. The junior tester that finds small inconsistencies. The UI owner that on occasion wants to make changes to the UI flow. The resentful developer that tries to find ways to &quot;trick&quot; the pipeline. The architect in the ivory tower, disconnected from the codebase announcing company wide changes.</p>
+<p>The system will continue to run and I&#39;ll update this as the pipeline processes more tasks.</p>
+</article>
+<button class="share-button" type="button">↗ Share</button>
+<script src="/assets/share.js" defer></script>
+<div class="subscribe-block">
+    <p class="subscribe-label">More like this in your inbox</p>
+    <iframe title="Subscribe by email" width="540" height="270" src="https://e66acbad.sibforms.com/serve/MUIFALrrjAC76CNXjVLpzaS2--GmEkw2SuBgQCIqUJ7xBiloiEBkMAWC0vylSwBxa3x0wgu0oPq0Pi-3MguJ79dwl62eC7lLmgfWxzwrVOhZpSqvOU7SBeHS9P23jO-3T93vUY58MmoGakIA4QiO6gyLVNn62wgr9g0ppMXINunuKHDi2zTxtCznaSj0SvbBm0vjYzCzRGa2gbTsfQ==" frameborder="0" scrolling="auto" allowfullscreen style="display:block;margin-left:auto;margin-right:auto;max-width:100%;"></iframe>
+</div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>yonatan.korem@gmail.com</p>
+            <p><a href="https://github.com/yonatankorem">github.com/yonatankorem</a></p>
+        </div>
+    </footer>
+
+</body>
+</html>

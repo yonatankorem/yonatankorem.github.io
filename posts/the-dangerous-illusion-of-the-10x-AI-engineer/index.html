@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Dangerous Illusion of the 10x AI Engineer — Yonatan Korem</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</head>
+<body>
+
+    <nav>
+        <div class="container">
+            <a href="/" class="nav-name">
+                <svg width="26" height="24" viewBox="0 0 84 78" aria-hidden="true">
+                    <polygon points="42,0 84,23 42,46 0,23" fill="#60A5FA" fill-opacity="0.55"/>
+                    <polygon points="42,16 84,39 42,62 0,39" fill="#60A5FA" fill-opacity="0.74"/>
+                    <polygon points="42,32 84,55 42,78 0,55" fill="#60A5FA" fill-opacity="0.95"/>
+                </svg>
+                <span class="nav-wordmark">yonatan<span>.korem</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="/posts/" class="active">Posts</a>
+                <a href="/projects/">Projects</a>
+                <a href="/about/">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+<a href="/posts/" class="back-link">← posts</a>
+<article class="prose" style="padding-top: 24px;">
+<h1>The Dangerous Illusion of the 10x AI Engineer</h1>
+<h2>AI didn’t just speed you up—it made your mistakes scale</h2>
+<hr>
+<p>For years, the industry has tried to define what makes a “10x engineer.” The answers varied, but they rarely had much to do with raw output. The best engineers weren’t the ones who wrote the most code—they were the ones who made the best decisions.</p>
+<p>AI changes the equation, but not in the way people think.</p>
+<p>Yes, it dramatically increases output. It drives the cost of writing code toward zero. Entire categories of friction: syntax, boilerplate, even unfamiliar frameworks, start to disappear.</p>
+<p>And that’s exactly where the illusion begins.</p>
+<p>Because when the cost of producing code collapses, the cost of <em>bad decisions</em> becomes the dominant risk. AI doesn’t just help you move faster, it helps you move faster in the wrong direction at a much larger scale while making you feel confident.</p>
+<p>This is the dangerous illusion of the 10x AI engineer.</p>
+<hr>
+<h2>AI <em>Does</em> Change Something Real</h2>
+<p>To deny the actual impact AI has, and will continue to have, on software development would be naive at best, and dishonest at worst. These days, when I need to compare the APIs of multiple competing services, I don&#39;t bother searching their docs. I send an agent to do it and just verify the results. Anyone can do this. If you have an idea that you want to implement and you are not sure how, agents got your back.<br>We used to chase our project manager around, trying to get latency limits. &quot;What is the longest time it is valid for the app to load?&quot; It was difficult because it is an amorphous &quot;thing&quot; to define without actually seeing it in action. Now, we built a tiny app that the project manager can use, play around with sliders that determine various load times and delays, and hit &quot;play&quot; to get a visualization of how the website will load. This sort of one off development would never happen without AI. The ROI for it would not be good enough. Now? We don&#39;t bother even asking if we should do it.</p>
+<p>This new ability allows you to replace old development patterns with better ones because the investment on them is so small, that the ROI is now much greater.</p>
+<p>We now have a new tool in our toolbox, and it&#39;s pretty amazing. But people might be signing a dark bargain by using it.</p>
+<h2>It was never about output</h2>
+<p>I worked with Tim. Tim was one of the best engineers I&#39;ve ever met.<br>Tim did not write code or documents faster than the rest. He didn&#39;t complete more tickets than the rest.</p>
+<p>His scope of knowledge was immense. He was able to tackle any problem, implement any feature, all while maintaining high quality. He constantly found the bottlenecks that slowed the team down and found ways to fix them. He pushed back on changes that the product manager asked for that created inconsistencies, and pushed back on the development team when they wanted to implement monitoring tools instead of using an off the shelf tool. </p>
+<p>Tim was a 10x engineer.</p>
+<p>Tools like Codex, Cursor, or Claude Code do not make you into a 10x engineer. They just amplify YOU ten times.
+When you ask them to change the color of the buttons to Magenta, they will never tell you that Magenta is a bad choice for your color scheme. Or that to do so, it&#39;ll need to modify 37 places because no one told it to create a proper theme. They will happily do it, one way or another.</p>
+<p>These tools do not give you experience, knowledge, or judgment. They just give you speed.
+And speed, it turns out, is corrosive to judgment in ways I didn&#39;t expect.</p>
+<p>I noticed it in myself. AI&#39;s output is voluminous, and reviewing voluminous output is cognitively expensive. So I started rationalizing. The first few paragraphs look good, so the rest is probably fine. The overall structure seems right, so I won&#39;t go line by line. I told myself this was pragmatism. It was lowered standards, dressed up as efficiency.</p>
+<h2>Uncle Bob is still right</h2>
+<blockquote>
+<p>The only way to go FAST, is to go WELL<br><em>Uncle Bob (Robert Martin)</em></p>
+</blockquote>
+<p>This quote is basically ancient by software development standards. It has never been more relevant. It seems like everyone except R&amp;D want everything to go as fast as possible. Cut whatever corners you need because this feature needs to go live ASAP.<br>Good R&amp;D teams try to create the balancing act of slowing down in order to go fast.</p>
+<p>AI says: &quot;You want fast? I&#39;ll show you fast!&quot;.</p>
+<p>It creates thousands of lines of code handling edge cases that will never happen. Files and files of documentation that will recursively eat up tokens and context in your next conversation. Or it&#39;ll just remove your production environment. <a href="https://www.reddit.com/r/cybersecurity/comments/1rbnwlf/amazon_kiro_deleted_a_production_environment_and/">Just ask Amazon AWS</a>.</p>
+<p>That is not quality. That is not &quot;well&quot;. You only feel fast. This is the illusion of the 10x AI engineer.</p>
+<h2>Didn&#39;t you want a short feedback loop?</h2>
+<p>The fast feedback loop is real — but only for visible problems.
+The bug that crashes the app. The feature users ignore. The query that times out under load. AI helps you find these faster, and fix them faster.</p>
+<p>The problem is that AI&#39;s failure mode isn&#39;t the visible bug. It&#39;s the decision that looked fine, passed review because there was too much code to review carefully, and quietly accumulated interest for six months before anyone noticed. It&#39;s the architectural assumption baked into generated code that nobody wrote intentionally and nobody owns. It&#39;s the moment, eighteen months from now, when your team sits in a room and realizes that adding any new feature requires untangling something fundamental — and nobody remembers why it was built that way, because nobody built it. It just appeared.</p>
+<p>That&#39;s not a fast feedback loop problem. That&#39;s a compounding debt problem.
+And AI doesn&#39;t just create debt at a normal rate. It creates it at the rate it creates everything else — faster than any team has ever been able to sustain. You get ten times the output. You also get ten times the liability. The velocity you feel today is partly borrowed from the team that has to work in this codebase a year from now.</p>
+<p>Uncle Bob&#39;s point was never about craftsmanship for its own sake. It was about this: the shortcuts you take today don&#39;t disappear. They become the floor of everything you build next.</p>
+<p>AI didn&#39;t repeal that. It just made the borrowing feel free.</p>
+</article>
+<button class="share-button" type="button">↗ Share</button>
+<script src="/assets/share.js" defer></script>
+<div class="subscribe-block">
+    <p class="subscribe-label">More like this in your inbox</p>
+    <iframe title="Subscribe by email" width="540" height="270" src="https://e66acbad.sibforms.com/serve/MUIFALrrjAC76CNXjVLpzaS2--GmEkw2SuBgQCIqUJ7xBiloiEBkMAWC0vylSwBxa3x0wgu0oPq0Pi-3MguJ79dwl62eC7lLmgfWxzwrVOhZpSqvOU7SBeHS9P23jO-3T93vUY58MmoGakIA4QiO6gyLVNn62wgr9g0ppMXINunuKHDi2zTxtCznaSj0SvbBm0vjYzCzRGa2gbTsfQ==" frameborder="0" scrolling="auto" allowfullscreen style="display:block;margin-left:auto;margin-right:auto;max-width:100%;"></iframe>
+</div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>yonatan.korem@gmail.com</p>
+            <p><a href="https://github.com/yonatankorem">github.com/yonatankorem</a></p>
+        </div>
+    </footer>
+
+</body>
+</html>

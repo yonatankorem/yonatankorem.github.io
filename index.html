@@ -8,269 +8,14 @@
     <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        /* Reserve the scrollbar gutter so centered content doesn't shift
-           between views that overflow vertically and those that don't. */
-        html { scrollbar-gutter: stable; }
-
-        :root {
-            --bg: #0f1117;
-            --surface: #1a1d27;
-            --border: #2a2d3a;
-            --accent: #6c8ebf;
-            --accent-dim: #3d5a80;
-            --text: #e2e6f0;
-            --text-muted: #8890a4;
-            --font: 'Inter', system-ui, -apple-system, sans-serif;
-            --mono: 'JetBrains Mono', 'Fira Code', monospace;
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: var(--font);
-            line-height: 1.6;
-            min-height: 100vh;
-        }
-
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-
-        /* Layout */
-        .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
-
-        /* Nav */
-        nav {
-            border-bottom: 1px solid var(--border);
-            padding: 20px 0;
-        }
-        nav .container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .nav-name {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-family: var(--mono);
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-        .nav-name svg { display: block; }
-        .nav-wordmark > span { color: var(--accent); }
-        .nav-links {
-            display: flex;
-            gap: 28px;
-        }
-        .nav-links a {
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-        }
-        .nav-links a:hover { color: var(--text); text-decoration: none; }
-        .nav-links a.active { color: var(--accent); }
-
-        /* Views */
-        .view { display: none; }
-        .view.active { display: block; }
-
-        /* Hero */
-        .hero {
-            padding: 80px 0 60px;
-            border-bottom: 1px solid var(--border);
-        }
-        .hero h1 {
-            font-size: clamp(2rem, 5vw, 3rem);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 16px;
-        }
-        .hero .tagline {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 540px;
-        }
-        .hero .tagline strong { color: var(--text); }
-
-        /* Content blocks within views */
-        .content-block {
-            padding: 56px 0;
-            border-bottom: 1px solid var(--border);
-        }
-        .content-block:last-child { border-bottom: none; }
-
-        h2 {
-            font-size: 0.75rem;
-            font-family: var(--mono);
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--accent);
-            margin-bottom: 24px;
-        }
-
-        /* Meta project box */
-        .meta-box {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent-dim);
-            border-radius: 4px;
-            padding: 24px;
-        }
-        .meta-box h3 {
-            font-size: 1rem;
-            margin-bottom: 10px;
-        }
-        .meta-box p {
-            color: var(--text-muted);
-            font-size: 0.92rem;
-        }
-        .meta-box .meta-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 16px;
-        }
-        .tag {
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 3px 10px;
-            border-radius: 3px;
-        }
-
-        /* Prose (rendered markdown) */
-        .prose h1, .prose h2, .prose h3 { color: var(--text); margin-bottom: 16px; margin-top: 32px; }
-        .prose h1:first-child, .prose h2:first-child, .prose h3:first-child { margin-top: 0; }
-        .prose p { color: var(--text-muted); line-height: 1.7; margin-bottom: 14px; }
-        .prose a { color: var(--accent); }
-        .prose ul, .prose ol { color: var(--text-muted); padding-left: 24px; margin-bottom: 14px; line-height: 1.7; }
-        .prose blockquote { border-left: 3px solid var(--accent-dim); padding-left: 16px; color: var(--text-muted); margin: 20px 0; }
-        .prose code { font-family: var(--mono); font-size: 0.88em; background: var(--surface); padding: 2px 6px; border-radius: 3px; }
-        .prose pre { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 20px; overflow-x: auto; margin-bottom: 14px; }
-        .prose pre code { background: none; padding: 0; font-size: 0.85em; }
-        .prose img { max-width: 100%; border-radius: 4px; }
-        .prose table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 0.9em; }
-        .prose th, .prose td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
-        .prose th { color: var(--text); font-weight: 600; border-bottom-color: var(--accent-dim); }
-
-        /* Post cards */
-        .post-card {
-            display: block;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 20px 24px;
-            margin-bottom: 12px;
-            color: inherit;
-        }
-        .post-card:hover { border-color: var(--accent-dim); text-decoration: none; }
-        .post-card-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-        .post-card-title { font-size: 1rem; font-weight: 600; color: var(--text); }
-        .post-card-meta { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
-        .post-card-desc { font-size: 0.88rem; color: var(--text-muted); }
-
-        /* Project cards */
-        .project-card {
-            display: block;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 20px 24px;
-            margin-bottom: 12px;
-            color: inherit;
-        }
-        .project-card:hover { border-color: var(--accent-dim); text-decoration: none; }
-        .project-card-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-        .project-card-name { font-size: 1rem; font-weight: 600; color: var(--text); }
-        .badge { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
-        .badge-active { color: var(--accent); }
-        .badge-experiment { color: var(--text-muted); }
-        .badge-archived { color: var(--border); }
-        .project-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-
-        /* Placeholder view content */
-        .placeholder-text {
-            padding: 80px 0;
-            color: var(--text-muted);
-            font-size: 0.92rem;
-        }
-
-        /* Footer */
-        footer {
-            padding: 32px 0;
-            border-top: 1px solid var(--border);
-        }
-        footer .container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-        footer p {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-family: var(--mono);
-        }
-        footer a { color: var(--text-muted); }
-        footer a:hover { color: var(--accent); }
-
-        /* Share button */
-        .share-button {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 40px;
-            padding: 8px 16px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-family: var(--mono);
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            transition: all 0.2s ease;
-        }
-        .share-button:hover { border-color: var(--accent-dim); color: var(--text); }
-        .share-button:active { transform: scale(0.98); }
-        .share-button.copied {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        /* Subscribe block */
-        .subscribe-block {
-            margin-top: 40px;
-            padding-top: 40px;
-            border-top: 1px solid var(--border);
-        }
-        .subscribe-label {
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-muted);
-            margin-bottom: 16px;
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/style.css">
+    
 </head>
 <body>
 
     <nav>
         <div class="container">
-            <a href="#" class="nav-name">
+            <a href="/" class="nav-name">
                 <svg width="26" height="24" viewBox="0 0 84 78" aria-hidden="true">
                     <polygon points="42,0 84,23 42,46 0,23" fill="#60A5FA" fill-opacity="0.55"/>
                     <polygon points="42,16 84,39 42,62 0,39" fill="#60A5FA" fill-opacity="0.74"/>
@@ -279,63 +24,36 @@
                 <span class="nav-wordmark">yonatan<span>.korem</span></span>
             </a>
             <div class="nav-links">
-                <a href="#posts">Posts</a>
-                <a href="#projects">Projects</a>
-                <a href="#about">About</a>
+                <a href="/posts/">Posts</a>
+                <a href="/projects/">Projects</a>
+                <a href="/about/">About</a>
             </div>
         </div>
     </nav>
 
     <main>
         <div class="container">
-
-            <div id="view-home" class="view">
-                <div class="hero">
-                    <h1>Yonatan Korem</h1>
-                    <p class="tagline">
-                        <strong>Software Architect · Principal Engineer.</strong> Fourteen years building systems that couldn't afford to be wrong — avionics, medical imaging, insurtech.
-                        A <strong>pragmatic craftsman</strong> now shaping how teams adopt <strong>agentic AI</strong> in engineering workflows.
-                    </p>
-                </div>
-                <div class="content-block">
-                    <h2>This Site</h2>
-                    <div class="meta-box">
-                        <h3>Built with agentic development</h3>
-                        <p>
-                            This site is itself is built and maintained through agentic workflows using Claude Code. The goal is to demonstrate what it looks like when AI agents handle not just code generation, but the ongoing evolution of a production-ready system — architecture decisions, content, design, and all.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div id="view-posts" class="view">
-                <div style="padding: 56px 0;">
-                    <h2>Posts</h2>
-                    <div id="posts-list" style="margin-top: 0;"></div>
-                </div>
-            </div>
-
-            <div id="view-post-detail" class="view">
-                <a href="#posts" id="back-to-posts" style="display:inline-block; padding: 40px 0 0; font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">← posts</a>
-                <div id="post-content" class="prose" style="padding-top: 24px;"></div>
-            </div>
-
-            <div id="view-projects" class="view">
-                <div style="padding: 56px 0;">
-                    <h2>Projects</h2>
-                    <div id="projects-list"></div>
-                </div>
-            </div>
-
-            <div id="view-project-detail" class="view">
-                <a href="#projects" style="display:inline-block; padding: 40px 0 0; font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">← projects</a>
-                <div id="project-detail-header" style="padding: 32px 0 0;"></div>
-                <div id="project-content" class="prose" style="padding-top: 0;"></div>
-            </div>
-
-            <div id="view-about" class="view">
-                <div id="about-content" class="prose"></div>
-            </div>
+<script>
+    // Links shared before posts had their own pages look like /#posts/some-post.
+    const oldLink = window.location.hash.match(/^#((posts|projects|about)(\/.+)?)$/);
+    if (oldLink) window.location.replace(`/${oldLink[1]}/`);
+</script>
+<div class="hero">
+    <h1>Yonatan Korem</h1>
+    <p class="tagline">
+        <strong>Software Architect · Principal Engineer.</strong> Fourteen years building systems that couldn't afford to be wrong — avionics, medical imaging, insurtech.
+        A <strong>pragmatic craftsman</strong> now shaping how teams adopt <strong>agentic AI</strong> in engineering workflows.
+    </p>
+</div>
+<div class="content-block">
+    <h2>This Site</h2>
+    <div class="meta-box">
+        <h3>Built with agentic development</h3>
+        <p>
+            This site is itself is built and maintained through agentic workflows using Claude Code. The goal is to demonstrate what it looks like when AI agents handle not just code generation, but the ongoing evolution of a production-ready system — architecture decisions, content, design, and all.
+        </p>
+    </div>
+</div>
 
         </div>
     </main>
@@ -346,209 +64,6 @@
             <p><a href="https://github.com/yonatankorem">github.com/yonatankorem</a></p>
         </div>
     </footer>
-
-    <script>
-        function createShareButton(url, title) {
-            const button = document.createElement('button');
-            button.className = 'share-button';
-            button.innerHTML = '↗ Share';
-            button.type = 'button';
-
-            button.addEventListener('click', async () => {
-                if (navigator.share) {
-                    try {
-                        await navigator.share({ title, url });
-                    } catch (err) {
-                        if (err.name !== 'AbortError') console.error(err);
-                    }
-                } else {
-                    navigator.clipboard.writeText(url);
-                    button.classList.add('copied');
-                    button.innerHTML = '✓ Copied';
-                    setTimeout(() => {
-                        button.classList.remove('copied');
-                        button.innerHTML = '↗ Share';
-                    }, 2000);
-                }
-            });
-
-            return button;
-        }
-
-        function createSubscribeBlock() {
-            const block = document.createElement('div');
-            block.className = 'subscribe-block';
-            block.innerHTML = '<p class="subscribe-label">More like this in your inbox</p>'
-                + '<iframe width="540" height="270" src="https://e66acbad.sibforms.com/serve/MUIFALrrjAC76CNXjVLpzaS2--GmEkw2SuBgQCIqUJ7xBiloiEBkMAWC0vylSwBxa3x0wgu0oPq0Pi-3MguJ79dwl62eC7lLmgfWxzwrVOhZpSqvOU7SBeHS9P23jO-3T93vUY58MmoGakIA4QiO6gyLVNn62wgr9g0ppMXINunuKHDi2zTxtCznaSj0SvbBm0vjYzCzRGa2gbTsfQ==" frameborder="0" scrolling="auto" allowfullscreen="" style="display:block;margin-left:auto;margin-right:auto;max-width:100%;"></iframe>';
-            return block;
-        }
-
-        let postsCache = null;
-        function loadPostsList() {
-            if (postsCache) return renderPostsList(postsCache);
-            fetch('posts/index.json')
-                .then(r => r.json())
-                .then(posts => {
-                    postsCache = posts.sort((a, b) => b.date.localeCompare(a.date));
-                    renderPostsList(postsCache);
-                });
-        }
-        function renderPostsList(posts) {
-            document.getElementById('posts-list').innerHTML = posts.map(p =>
-                `<a href="#posts/${p.slug}" class="post-card">
-                    <div class="post-card-header">
-                        <div class="post-card-title">${p.title}</div>
-                        <div class="post-card-meta">${p.date}</div>
-                    </div>
-                    <div class="post-card-desc">${p.description}</div>
-                </a>`
-            ).join('');
-        }
-
-        function highlightCode(el) {
-            if (typeof hljs === 'undefined') return;
-            el.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
-        }
-
-        const postContentCache = {};
-        function loadPost(slug) {
-            const el = document.getElementById('post-content');
-            const renderPost = (html) => {
-                el.innerHTML = html;
-                highlightCode(el);
-                const shareButton = createShareButton(
-                    `${window.location.origin}${window.location.pathname}#posts/${slug}`,
-                    postsCache?.find(p => p.slug === slug)?.title || 'Post'
-                );
-                el.appendChild(shareButton);
-                el.appendChild(createSubscribeBlock());
-            };
-            if (postContentCache[slug]) { return renderPost(postContentCache[slug]); }
-            fetch(`posts/${slug}.md`)
-                .then(r => r.text())
-                .then(text => {
-                    const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-                    postContentCache[slug] = marked.parse(body);
-                    renderPost(postContentCache[slug]);
-                });
-        }
-
-        let projectsCache = null;
-        function loadProjectsList() {
-            if (projectsCache) return renderProjectsList(projectsCache);
-            fetch('projects/index.json')
-                .then(r => r.json())
-                .then(projects => {
-                    projectsCache = projects;
-                    renderProjectsList(projectsCache);
-                });
-        }
-        function renderProjectsList(projects) {
-            document.getElementById('projects-list').innerHTML = projects.map(p => {
-                const tags = p.tags.map(t => `<span class="tag">${t}</span>`).join('');
-                return `<a href="#projects/${p.slug}" class="project-card">
-                    <div class="project-card-header">
-                        <span class="project-card-name">${p.name}</span>
-                        <span class="badge badge-${p.status}">${p.status}</span>
-                    </div>
-                    <div class="project-card-tags">${tags}</div>
-                </a>`;
-            }).join('');
-        }
-
-        const projectContentCache = {};
-        function loadProject(slug) {
-            const contentEl = document.getElementById('project-content');
-            const headerEl = document.getElementById('project-detail-header');
-            const meta = projectsCache && projectsCache.find(p => p.slug === slug);
-
-            if (meta) renderProjectHeader(headerEl, meta);
-
-            const renderProjectContent = (html) => {
-                contentEl.innerHTML = html;
-                highlightCode(contentEl);
-                const projectTitle = meta?.name || projectsCache?.find(p => p.slug === slug)?.name || 'Project';
-                const shareButton = createShareButton(
-                    `${window.location.origin}${window.location.pathname}#projects/${slug}`,
-                    projectTitle
-                );
-                contentEl.appendChild(shareButton);
-                contentEl.appendChild(createSubscribeBlock());
-            };
-
-            if (projectContentCache[slug]) { return renderProjectContent(projectContentCache[slug]); }
-            fetch(`projects/${slug}.md`)
-                .then(r => r.text())
-                .then(text => {
-                    const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-                    projectContentCache[slug] = marked.parse(body);
-                    renderProjectContent(projectContentCache[slug]);
-                    if (!meta) {
-                        fetch('projects/index.json').then(r => r.json()).then(projects => {
-                            projectsCache = projects;
-                            renderProjectHeader(headerEl, projects.find(p => p.slug === slug));
-                        });
-                    }
-                });
-        }
-        function renderProjectHeader(el, p) {
-            if (!p) return;
-            const repo = p.repo
-                ? `<a href="${p.repo}" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:0.75rem;color:var(--text-muted);">${p.repo.replace('https://', '')}</a>`
-                : '';
-            el.innerHTML = `<div style="margin-bottom:8px;">
-                <span style="font-size:1.4rem;font-weight:700;color:var(--text);margin-right:12px;">${p.name}</span>
-                <span class="badge badge-${p.status}">${p.status}</span>
-            </div>${repo}`;
-        }
-
-        let aboutCache = null;
-        function loadAbout() {
-            if (aboutCache) return;
-            fetch('ABOUT_ME.md')
-                .then(r => r.text())
-                .then(text => {
-                    aboutCache = marked.parse(text);
-                    document.getElementById('about-content').innerHTML = aboutCache;
-                });
-        }
-
-        function router() {
-            const hash = window.location.hash;
-            const views = document.querySelectorAll('.view');
-            const navLinks = document.querySelectorAll('.nav-links a');
-
-            views.forEach(v => v.classList.remove('active'));
-            navLinks.forEach(a => a.classList.remove('active'));
-
-            if (hash.startsWith('#posts/')) {
-                document.getElementById('view-post-detail').classList.add('active');
-                document.querySelector('.nav-links a[href="#posts"]').classList.add('active');
-                loadPost(hash.slice('#posts/'.length));
-            } else if (hash === '#posts') {
-                document.getElementById('view-posts').classList.add('active');
-                document.querySelector('.nav-links a[href="#posts"]').classList.add('active');
-                loadPostsList();
-            } else if (hash.startsWith('#projects/')) {
-                document.getElementById('view-project-detail').classList.add('active');
-                document.querySelector('.nav-links a[href="#projects"]').classList.add('active');
-                loadProject(hash.slice('#projects/'.length));
-            } else if (hash === '#projects') {
-                document.getElementById('view-projects').classList.add('active');
-                document.querySelector('.nav-links a[href="#projects"]').classList.add('active');
-                loadProjectsList();
-            } else if (hash === '#about') {
-                document.getElementById('view-about').classList.add('active');
-                document.querySelector('.nav-links a[href="#about"]').classList.add('active');
-                loadAbout();
-            } else {
-                document.getElementById('view-home').classList.add('active');
-            }
-        }
-
-        window.addEventListener('hashchange', router);
-        router();
-    </script>
 
 </body>
 </html>
