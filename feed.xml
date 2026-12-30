@@ -1,0 +1,716 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>Yonatan Korem</title>
+<link>https://yonatankorem.github.io/</link>
+<description>Software architect writing about software design and working with AI agents.</description>
+<language>en</language>
+<atom:link href="https://yonatankorem.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>Inheritance Is The Easy Path Into The Wrong Place</title>
+<link>https://yonatankorem.github.io/posts/inheritance-is-the-easy-path-into-the-wrong-place/</link>
+<guid>https://yonatankorem.github.io/posts/inheritance-is-the-easy-path-into-the-wrong-place/</guid>
+<pubDate>Wed, 24 Jun 2026 00:00:00 GMT</pubDate>
+<description>Examples and toy code make inheritance look like the grand prize</description>
+<content:encoded>&lt;h1&gt;Inheritance Is The Easy Path Into The Wrong Place&lt;/h1&gt;
+&lt;h2&gt;I&amp;#39;ve seen problems bent to fit a tree. The tree was rarely the problem&amp;#39;s actual shape.&lt;/h2&gt;
+&lt;hr&gt;
+&lt;p&gt;Inheritance can feel like the most powerful tool. The &amp;quot;is-a&amp;quot; relationship makes it all feel principled and deliberate. A &lt;code&gt;Manager&lt;/code&gt; is an &lt;code&gt;Employee&lt;/code&gt;. A &lt;code&gt;Circle&lt;/code&gt; is a &lt;code&gt;Shape&lt;/code&gt;. Once you can say &amp;quot;is-a&amp;quot; out loud, extending a base class feels less like a choice and more like the correct answer.&lt;/p&gt;
+&lt;p&gt;When applied properly, inheritance is exactly the right move. The problem starts when &amp;quot;is-a&amp;quot; becomes a &amp;quot;one-size-fits-all&amp;quot; expression. An API endpoint &amp;quot;is-an&amp;quot; event handler. A &lt;code&gt;Stack&lt;/code&gt; &amp;quot;is-a&amp;quot; &lt;code&gt;Vector&lt;/code&gt;. It sounds right, but the fit is in name alone. When you start defaulting to inheritance, it feels like the right call, but you start to treat two elements that share a behavior or a dependency as an obvious fit.&lt;/p&gt;
+&lt;h2&gt;The example everyone learns from&lt;/h2&gt;
+&lt;p&gt;Almost every OOP course teaches a version of this:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;class Employee {
+  pay() { ... }
+  generateHoursReport() { ... }
+  assignVehicle() { ... }
+}
+
+class Manager extends Employee {
+  assignEmployee() { ... }
+}
+
+class CEO extends Manager { }
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Read it as taxonomy and it is airtight. A CEO is a manager. A manager is an employee. A CEO is an employee. Everyone shares the base behavior, each level adds a bit more.&lt;/p&gt;
+&lt;p&gt;The structure is technically correct, but is it the only one?&lt;/p&gt;
+&lt;h2&gt;The first crack: what is this class actually responsible for?&lt;/h2&gt;
+&lt;p&gt;The Single Responsibility Principle gets quoted as &amp;quot;a class should do one thing.&amp;quot; The version Robert Martin later settled on is sharper: a module should have only one reason to change.&lt;/p&gt;
+&lt;p&gt;So look at &lt;code&gt;Employee&lt;/code&gt; again and ask who can force a change to it:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Payroll&lt;/strong&gt; changes how salary is calculated. &lt;code&gt;pay&lt;/code&gt; changes.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fleet&lt;/strong&gt; decides only managers get a vehicle this year. &lt;code&gt;assignVehicle&lt;/code&gt; changes.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HR&lt;/strong&gt; swaps reporting tools and wants a new template. &lt;code&gt;generateHoursReport&lt;/code&gt; changes.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;That is three departments holding three independent reasons to edit the same class. As a single class, this problem has nothing to do with inheritance. But add it into the mix and you hide the problem in the inheritance tree as these dependencies become less visible.&lt;/p&gt;
+&lt;h2&gt;What that actually costs you&lt;/h2&gt;
+&lt;p&gt;Outside courses and examples, two things go wrong in practice. The first you can see in the class list. The second is easily missed, which enables the cost to slowly grow larger and larger.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;The tree starts modeling your class names instead of your domain.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;To continue with the &lt;code&gt;Employee&lt;/code&gt; example, add a &lt;code&gt;Contractor&lt;/code&gt;. They file an hours report, but you do not pay them through this system, you pay their company. So &lt;code&gt;Contractor extends Employee&lt;/code&gt; drags in a &lt;code&gt;pay&lt;/code&gt; method that should not exist. Flip it the other way and an &lt;code&gt;Employee&lt;/code&gt; is not a &lt;code&gt;Contractor&lt;/code&gt; either. So you invent a base class that represents nothing real, purely to have something to extend from.&lt;/p&gt;
+&lt;p&gt;Do that a few more times and you know exactly where it ends. A year later the hierarchy contains &lt;code&gt;RootEmployee&lt;/code&gt;, &lt;code&gt;ContractorWithVehicle&lt;/code&gt;, and a &lt;code&gt;BaseManager&lt;/code&gt; that is a manager that manages no one. None of those are concepts in your business. They are scars left by forcing every relationship through &amp;quot;is-a&amp;quot;.&lt;/p&gt;
+&lt;p&gt;That rot is ugly, but it is at least visible. You can read the class list and tell something went wrong. The second failure shows you nothing.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;A subclass inherits a side effect it cannot see and never asked for.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Remember &lt;code&gt;generateHoursReport&lt;/code&gt;, one of the three jobs we stapled to &lt;code&gt;Employee&lt;/code&gt;. The root was written long ago, and it does two things: it builds the report, and as a final step it persists it. Back then every report was a CSV, so persistence writes a &lt;code&gt;.csv&lt;/code&gt; file:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;class Employee {
+  generateHoursReport(data: Row[]): string {
+    const content = this.buildReport(data);
+    this.persistReport(content);              // defined once, inherited by every report below
+    return content;
+  }
+
+  protected buildReport(data: Row[]): string {
+    return toCsv(data);
+  }
+
+  protected persistReport(content: string): void {
+    storage.write(`reports/${this.id}.csv`, content);
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;By now the tree underneath it is large: dozens of slightly different employees, four and five levels deep, each adding a small feature or changing a behavior. Then, a new requirement lands: executives want their hours report as HTML. You find the leaf you need to change and do the obvious, correct thing. You override the part that builds the content:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;class ExecutiveLevelManager extends PeopleManager {
+  protected buildReport(data: Row[]): string {
+    return toHtml(data);
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You were not careless. You overrode exactly the method meant for extension, and your unit test confirms it returns valid HTML. Every other class in the tree still passes its own tests, because none of them changed.&lt;/p&gt;
+&lt;p&gt;The system is broken anyway. &lt;code&gt;generateHoursReport&lt;/code&gt; builds your HTML, then runs the inherited &lt;code&gt;persistReport&lt;/code&gt;, which saves it to a file named &lt;code&gt;report.csv&lt;/code&gt;. Downstream, the pipeline that ingests &lt;code&gt;reports/*.csv&lt;/code&gt; parses your HTML as comma-separated values. Nothing fails in your code. It fails somewhere else, later, in a system you have never opened, with an error that points nowhere near the class you wrote.&lt;/p&gt;
+&lt;p&gt;No test caught it because there was nothing you knew to test. You did not know the side effect existed. It lived in the root, four classes above you, in a method you had no reason to open.&lt;/p&gt;
+&lt;p&gt;You could teach &lt;code&gt;persistReport&lt;/code&gt; to pick the extension from the format, of course. But &lt;code&gt;persistReport&lt;/code&gt; is shared by every class in the tree. First you have to suspect that a method you never touched is the culprit, then change it without breaking the dozens of classes that depend on it.&lt;/p&gt;
+&lt;p&gt;None of this is carelessness on anyone&amp;#39;s part. It is the design making the cheap path the wrong one.&lt;/p&gt;
+&lt;h2&gt;The depth was never a discipline problem&lt;/h2&gt;
+&lt;p&gt;There is a fair objection to all of this: the real mistake was letting the tree grow that deep, and a disciplined team would have capped it long ago. The instinct is right. But in real life situations, by the time you actually noticed, it is too far gone.&lt;/p&gt;
+&lt;p&gt;Nobody sat down and designed a five-level hierarchy. Each &lt;code&gt;extends&lt;/code&gt; was added the day it was needed, and on that day it was the smallest, most reasonable change on the table. A new kind of employee, a new kind of report, one more subclass. No single one of those decisions ever looks like the mistake, which is exactly why the tree keeps deepening and why no review ever stops it.&lt;/p&gt;
+&lt;p&gt;And the growth is not linear, because &lt;code&gt;Employee&lt;/code&gt; has more than one reason to change. Payment varies, reporting varies, vehicle policy varies. Put all of that in one tree and the levels multiply. To cover four payment types, four report types, and four vehicle policies, a single hierarchy has to spell out the combinations, and you are heading toward as many as sixty-four leaf classes, stacked one axis on top of the next. That is where a name like &lt;code&gt;ContractorWithVehicle&lt;/code&gt; comes from. The combination had nowhere to live except the class name.&lt;/p&gt;
+&lt;p&gt;Finding and fixing it early only ever offers two roads. Refactor to a different shape, which is the argument of this whole post. Or keep going and add the missing combinations as still more classes, which makes the multiplication worse. There was never a disciplined version of the deep tree. The depth is simply what it costs to model several independent concerns with one inheritance hierarchy, and the way out is to stop multiplying and start adding.&lt;/p&gt;
+&lt;h2&gt;Compose the behaviors instead&lt;/h2&gt;
+&lt;p&gt;Here is the same system built around what each part &lt;em&gt;does&lt;/em&gt;, not what the employee &lt;em&gt;is&lt;/em&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;interface PaymentStrategy {
+  pay(): void;
+}
+
+interface HoursReporter {
+  generateHoursReport(): Report;
+}
+
+interface VehiclePolicy {
+  assignVehicle(): void;
+}
+
+class Employee {
+  constructor(
+    private payment: PaymentStrategy,
+    private reporter: HoursReporter,
+    private vehicle: VehiclePolicy,
+  ) {}
+
+  pay()                 { this.payment.pay(); }
+  generateHoursReport() { return this.reporter.generateHoursReport(); }
+  assignVehicle()       { this.vehicle.assignVehicle(); }
+}
+
+const employee = new Employee(
+  new SalariedPayment(),
+  new HourlyReporter(),
+  new LeasedVehicle(),
+);
+
+const ceo = new Employee(
+  new ExecutivePayment(),
+  new HourlyReporter(),
+  new CompensatedVehicle(),
+);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;One &lt;code&gt;Employee&lt;/code&gt; class. The differences between an employee, a manager, and a CEO are no longer levels in a tree; they are the behaviors you hand the constructor. The &lt;code&gt;Contractor&lt;/code&gt; that warped the tree earlier is now just a different combination: a real &lt;code&gt;HoursReporter&lt;/code&gt;, and a payment behavior that does nothing because you do not pay them here. No fake base class required.&lt;/p&gt;
+&lt;p&gt;And the silent coupling is gone by construction. The reporter is its own object that you build and hand to the employee. An HTML reporter carries its own persistence, chosen on purpose, sitting right there in the code that constructs it. There is no parent quietly contributing a &lt;code&gt;.csv&lt;/code&gt; write from a few lines up, because there is no parent. To couple two behaviors now, you have to wire them together yourself, which is the point.&lt;/p&gt;
+&lt;h2&gt;Inheritance still has a job&lt;/h2&gt;
+&lt;p&gt;This is not a story about deleting &lt;code&gt;extends&lt;/code&gt; from the language. Notice where inheritance survived in that refactor: &lt;em&gt;inside&lt;/em&gt; a single behavior. &lt;code&gt;SalariedPayment&lt;/code&gt;, &lt;code&gt;ExecutivePayment&lt;/code&gt;, and &lt;code&gt;HourlyPayment&lt;/code&gt; can absolutely share a base, because there the &amp;quot;is-a&amp;quot; is real and total. Every one of them genuinely is a &lt;code&gt;PaymentStrategy&lt;/code&gt;, and any of them can stand in for the others wherever a &lt;code&gt;PaymentStrategy&lt;/code&gt; is expected.&lt;/p&gt;
+&lt;p&gt;No wonder that this pattern works well. It is the Liskov Substitution Principle. A subtype has to be usable anywhere its supertype is, without breaking what the caller was promised, in every context the parent is used and not only the convenient ones. The HTML report failed exactly this test. &lt;code&gt;ExecutiveLevelManager&lt;/code&gt; could not stand in for the class above it without breaking what &lt;code&gt;persistReport&lt;/code&gt; quietly guaranteed. It looked like a subtype. It did not behave like one. When substitution genuinely holds, inheritance is the right call and the tree stays shallow and honest. When it only sort of holds, you are about to grow a &lt;code&gt;ContractorWithVehicle&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;And composition is not free. You trade one tree for a scatter of small objects and the wiring that assembles them, and that wiring brings failure modes of its own. There is no silver bullet here, only the removal of a default.&lt;/p&gt;
+&lt;p&gt;The ways composition goes wrong are real enough to deserve their own post.&lt;/p&gt;
+&lt;p&gt;Even so, the composition version is easier to test, since each behavior stands alone with nothing to mock around it, and it lands on the right side of Liskov and Interface Segregation. Those are consequences, not the reason. The reason is that it models the problem you actually have.&lt;/p&gt;
+&lt;h2&gt;It is about picking the right tool for the job: no defaults&lt;/h2&gt;
+&lt;p&gt;Inheritance is easy to default into because the &amp;quot;is-a&amp;quot; requirement is too vague.&lt;/p&gt;
+&lt;p&gt;When you find yourself writing &lt;code&gt;class X extends Y&lt;/code&gt;, run one check before you commit to it. Ask whether &lt;code&gt;X&lt;/code&gt; &lt;em&gt;is&lt;/em&gt; a &lt;code&gt;Y&lt;/code&gt; everywhere a &lt;code&gt;Y&lt;/code&gt; gets used, or whether &lt;code&gt;X&lt;/code&gt; just &lt;em&gt;has&lt;/em&gt; some of what &lt;code&gt;Y&lt;/code&gt; does. Most of the time, if you are honest, the answer is &amp;quot;has&amp;quot;. Build for that answer, and the weird base classes never get born.&lt;/p&gt;
+</content:encoded>
+</item>
+<item>
+<title>Fifty-Year-Old Principles for Working With AI Agents</title>
+<link>https://yonatankorem.github.io/posts/fifty-year-old-principles-for-working-with-ai-agents/</link>
+<guid>https://yonatankorem.github.io/posts/fifty-year-old-principles-for-working-with-ai-agents/</guid>
+<pubDate>Sat, 16 May 2026 00:00:00 GMT</pubDate>
+<description>Seven passive practices that improve AI agent results without touching agent configuration</description>
+<content:encoded>&lt;h1&gt;Fifty-Year-Old Principles for Working With AI Agents&lt;/h1&gt;
+&lt;p&gt;Since Copilot, Claude Code, Codex, and the rest became a primary tool we developers
+use, we&amp;#39;ve learned a lot about improving results. Employing &lt;code&gt;CLAUDE.md&lt;/code&gt; files that
+load into context and provide core behavioral guidelines. Skills that give agents
+step-by-step instructions on specific tasks, or hand off work to deterministic scripts
+instead of relying on the probabilistic nature of LLMs. Subagents that tighten the
+scope of instructions and give a fresh context to handle specific topics. Compaction
+strategies and hand-off summaries that prevent long conversations from degrading in
+quality.&lt;/p&gt;
+&lt;p&gt;These are all deliberate, active choices you make when configuring or interacting with
+an agent.&lt;/p&gt;
+&lt;p&gt;Over the past year, working with Claude Code across codebases of different sizes and
+ages, I noticed something quieter: when the codebase itself was structured in certain
+ways, results improved without any agent instruction at all. More accurate edits, fewer
+hallucinated method calls, better behavior from smaller models. I started calling these
+&amp;quot;passive context management&amp;quot;: practices that improve agent results without any
+specific interface with the agent.&lt;/p&gt;
+&lt;p&gt;I&amp;#39;ll walk you through seven of them. I&amp;#39;ll tell you upfront: every single one is a
+classic software engineering principle, most of them decades old. If you&amp;#39;re an
+experienced engineer, you&amp;#39;ll recognize all of them before I name them. The interesting
+part isn&amp;#39;t the list. It&amp;#39;s what it says about code quality that these principles map so
+cleanly onto AI agent performance.&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;1. Files With a Highly Focused Topic Over &amp;quot;God Files&amp;quot;&lt;/h2&gt;
+&lt;p&gt;Keep your files &lt;strong&gt;focused&lt;/strong&gt; as much as possible. A file is &amp;quot;focused&amp;quot; when it contains &lt;em&gt;everything&lt;/em&gt; it needs to function and &lt;em&gt;nothing else&lt;/em&gt;. It is responsible for a single topic and is only accessed when that specific topic is needed (for understanding or modification). A React component file that contains only the HTML and UI logic for it has all it needs to work. It does not &lt;em&gt;need&lt;/em&gt; to have the code that sends the form to the backend, or the color scheme to style it.&lt;/p&gt;
+&lt;p&gt;How does an agent decide which files to load into its context? If it has been tasked with modifying business logic regarding how the system handles new messages, it might:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Look for files containing keywords like &lt;code&gt;incoming&lt;/code&gt; or &lt;code&gt;message&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Look for files containing message queue subscription code&lt;/li&gt;
+&lt;li&gt;Filter files based on their path or name to abandon files that are probably irrelevant for this query&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;A class that handles incoming messages, business logic, DB access, and error handling might feel like it will improve results as the agent will find everything it needs in it, but it will also include a lot of things it does not need which we know has a negative impact of context rot. Anthropic&amp;#39;s own guidance reflects this. They recommend capping CLAUDE.md at 200 lines specifically because long context degrades model attention and increases the risk of the model losing track of earlier content.&lt;br&gt;If the business logic is spread around over a number of files, we get the worst of both worlds: it is more likely that the LLM misses a bit of related code, or needs to load multiple files into the context in order to be able to reason about it all.&lt;/p&gt;
+&lt;p&gt;A focused UI component only enters the context when the agent needs to understand or change the UI. Nothing else drags it in.&lt;/p&gt;
+&lt;h2&gt;2. Program To Interfaces, Not Implementations&lt;/h2&gt;
+&lt;p&gt;A function/class/module should not be aware of the concrete implementation, but use only the defined interface. When the agent goes to change something in how this function works, it will be limited to the interface alone, and hopefully not even load the implementation into context.&lt;br&gt;The agent is less likely to invent new functionality, use a method not intended for this flow, or expose private methods because it is &amp;quot;convenient&amp;quot;.  &lt;/p&gt;
+&lt;p&gt;Compound this with smaller, dedicated interfaces for even better results:  &lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Bad&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;class DBAccessImpl {
+    getUser(userId: string): User {
+        const details = this._getUserDetails(userId);
+        ...
+    }
+
+    _getUserDetails(userId: string): UserDetails {
+        ...
+    }
+
+    getUserPurchases(userId: string): Purchase[] {
+        ...
+    }
+}
+
+class Logic {
+    db: DBAccessImpl;
+
+    areUserDetailsMatching(userId, details) {
+        const user = this.db.getUser(userId); // An agent could try to use _getUserDetails
+        if (...)
+    }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;Better&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;interface DBAccess {
+    getUser(userId: string): User;
+    getUserPurchases(userId: string): Purchase[];
+}
+
+class DBAccessImpl implements DBAccess {
+    getUser(userId: string): User {
+        const details = this._getUserDetails(userId);
+        ...
+    }
+
+    _getUserDetails(userId: string): UserDetails {
+        ...
+    }
+
+    getUserPurchases(userId: string): Purchase[] {
+        ...
+    }
+}
+
+class Logic {
+    db: DBAccess;
+
+    areUserDetailsMatching(userId, details) {
+        const user = this.db.getUser(userId); // An agent won&amp;#39;t be able to use _getUserDetails, but could possibly use getUserPurchases
+        if (...)
+    }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;Best&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;interface UserAccess {
+    getUser(userId: string): User;
+}
+
+interface PurchasesAccess {
+    getUserPurchases(userId: string): Purchase[];
+}
+
+class DBAccessImpl implements UserAccess, PurchasesAccess {
+    getUser(userId: string): User {
+        const details = this._getUserDetails(userId);
+        ...
+    }
+
+    _getUserDetails(userId: string): UserDetails {
+        ...
+    }
+
+    getUserPurchases(userId: string): Purchase[] {
+        ...
+    }
+}
+
+class Logic {
+    db: UserAccess;
+
+    areUserDetailsMatching(userId, details) {
+        const user = this.db.getUser(userId); // An agent is limited to the getUser only
+        if (...)
+    }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Combining this with tip 1 &amp;quot;keeping the interface and implementation in separate files&amp;quot; means the agent never loads the implementation into the context at all.&lt;/p&gt;
+&lt;h2&gt;3. Deterministic Validity Over Probabilistic Reasoning&lt;/h2&gt;
+&lt;p&gt;Some passive improvements are about reducing the need for reasoning instead of just context window management.&lt;/p&gt;
+&lt;p&gt;When a function takes a variable &lt;code&gt;get_item(idx)&lt;/code&gt; it is easy to reason that &lt;code&gt;idx&lt;/code&gt; is a number.&lt;br&gt;In &lt;code&gt;createUser(firstName, lastName, birthDate)&lt;/code&gt; it is safe to assume that all parameters are strings.&lt;br&gt;What about &lt;code&gt;fetch(url, options)&lt;/code&gt;? Yes, &lt;code&gt;url&lt;/code&gt; is probably a string and even though &lt;code&gt;fetch&lt;/code&gt; is an incredibly common function, it is not immediately obvious what &lt;code&gt;options&lt;/code&gt; contains.&lt;br&gt;But worse still is the uncommon function. The event handler &lt;code&gt;handleMessage(message, context)&lt;/code&gt; is a real problem. &lt;code&gt;context&lt;/code&gt; is a real mystery without reasoning what it means by inspecting the function implementation.&lt;/p&gt;
+&lt;p&gt;This version will require no reasoning whatsoever:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;function handleMessage(message: string, context: { source: string, timezone: string, isUrgent: boolean}) {
+    ...
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Even if the type is imported from a different file, the agent will still easily add the correct file into the context.&lt;/p&gt;
+&lt;p&gt;Statically typed variables and functions remove the need for reasoning by explicitly stating everything.&lt;br&gt;Additionally, they also provide a safety net for the agent. A failing type system tells the agent that it did something wrong without needing to execute code or even any test.&lt;/p&gt;
+&lt;h2&gt;4. Established Patterns Over Re-inventing The Wheel&lt;/h2&gt;
+&lt;p&gt;This one helps by leveraging how LLMs work internally to improve results. LLMs are trained on massive corpora, so code that follows well-documented, widely-used patterns appears frequently in training data, making it far more reliably generated.&lt;/p&gt;
+&lt;p&gt;These snippets do the exact same thing:&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;    /// Reinventing the wheel:
+    class NotificationService {
+        constructor() {
+        this.emailCallbacks = [];
+        this.smsCallbacks = [];
+        this.pushCallbacks = [];
+        }
+
+        onEmail(cb) { this.emailCallbacks.push(cb); }
+        onSms(cb) { this.smsCallbacks.push(cb); }
+        onPush(cb) { this.pushCallbacks.push(cb); }
+
+        send(type, data) {
+            if (type === &amp;#39;email&amp;#39;) {
+                this.emailCallbacks.forEach(cb =&amp;gt; cb(data));
+            } else if (type === &amp;#39;sms&amp;#39;) {
+                this.smsCallbacks.forEach(cb =&amp;gt; cb(data));
+            } else if (type === &amp;#39;push&amp;#39;) {
+                this.pushCallbacks.forEach(cb =&amp;gt; cb(data));
+            }
+        }
+    }
+
+  /// Using established patterns and libraries:
+  const EventEmitter = require(&amp;#39;events&amp;#39;);
+
+  class NotificationService extends EventEmitter {}
+
+  const service = new NotificationService();
+  service.on(&amp;#39;email&amp;#39;, (data) =&amp;gt; console.log(&amp;#39;Email sent:&amp;#39;, data));
+  service.on(&amp;#39;sms&amp;#39;, (data) =&amp;gt; console.log(&amp;#39;SMS sent:&amp;#39;, data));
+  service.emit(&amp;#39;email&amp;#39;, { to: &amp;#39;user@example.com&amp;#39; });
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Established pattern code appears far more frequently in training data. This is part of the reason it is &amp;quot;well established&amp;quot;. Hence, it is both easier to reason about what it does and it is easier to extend for the LLM, as it has more &amp;quot;examples&amp;quot; on how to use it.&lt;/p&gt;
+&lt;h2&gt;5. Named Constants Over Magic Numbers&lt;/h2&gt;
+&lt;p&gt;This again touches on the need to reason about pieces of code. Magic numbers (hard coded numeric values) are just more difficult to reason about, on a number of different &amp;quot;axes&amp;quot;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;WHAT is the meaning of a value?&lt;/strong&gt;
+&lt;code&gt;publishMessage(msg, 3)&lt;/code&gt;
+Is 3 the number of attempts? Is it related to some backoff? Maybe it&amp;#39;s an ID? Or even worse: is it an enum value index? The only way to know is to review the function implementation.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;WHY is this value chosen?&lt;/strong&gt;
+&lt;code&gt;for (i = 0; i++; i &amp;lt; 50) { ... }&lt;/code&gt;
+Why are we iterating 50 times? why not 100 or 5? To know that, we have to review the code within the loop.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;WHERE is this value reused?&lt;/strong&gt;
+&lt;code&gt;run_with_max_depth(..., 4)&lt;/code&gt; and &lt;code&gt;run_with_min_depth(..., 4)&lt;/code&gt;. Is the value the same for a reason? should we change both at the same time?&lt;/p&gt;
+&lt;p&gt;By providing a name for each, we give these numbers context that can be crucial.
+&lt;code&gt;publishMessage(msg, MAX_RETRY)&lt;/code&gt;&lt;br&gt;&lt;code&gt;for (i = 0; i++; i &amp;lt; CHUNK_LIMIT) { ... }&lt;/code&gt;&lt;br&gt;&lt;code&gt;run_with_max_depth(..., AVOIDING_OVERFLOW_LIMIT)&lt;/code&gt; and &lt;code&gt;run_with_min_depth(..., MINIMAL_DEPTH_FOR_HIGH_P_VALUE)&lt;/code&gt;
+This context removed the need for reasoning, which allows smaller scale models to generate better results.&lt;/p&gt;
+&lt;p&gt;One small caveat: There are magic number patterns that are so familiar that naming them is not critical at all: time spans. For the overwhelming majority of cases &lt;code&gt;1000&lt;/code&gt; is one second. &lt;code&gt;60000&lt;/code&gt; or &lt;code&gt;60*1000&lt;/code&gt; is a minute, etc.&lt;/p&gt;
+&lt;h2&gt;6. Comment Only When The Why Or How Are Not Obvious&lt;/h2&gt;
+&lt;p&gt;Comments are important but they have the ability to negatively impact the LLM.  &lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;At best they take up context for no good reason&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;// Iterate on the entire array to search for an element that matches the criteria
+for (i = 0; i++; i &amp;lt; arr.length) { if (isCriteriaMatch(arr[i])) return i; }
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;At worst they become stale and outdated, forcing additional reasoning&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;// Check if user is admin to prevent unauthorized access
+if (user.role === &amp;#39;moderator&amp;#39;) {
+    allowDelete();
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The comment says &amp;quot;admin&amp;quot; but the code checks for &amp;quot;moderator&amp;quot;. Was the code changed and the comment forgotten? Or is the comment wrong about the intent? A reader can&amp;#39;t trust either one now.&lt;/p&gt;
+&lt;p&gt;When used sparingly and when actually needed, they become a reliable source of important context, which can &lt;em&gt;improve&lt;/em&gt; the LLM results.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;To explain the HOW (for a non trivial implementation)&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;// We iterate backwards through the array and swap with the current position.
+// Forward iteration would miss newly-eligible items pushed to the end during filtering.
+function filterAndCompact(items) {
+    for (let i = items.length - 1; i &amp;gt;= 0; i--) {
+        if (!isValid(items[i])) {
+            items[i] = items[items.length - 1];
+            items.pop();
+        } 
+    }
+    return items;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The algorithm is subtle—without this comment, a reader would see backwards iteration and wonder why, potentially &amp;quot;fixing&amp;quot; it to forward iteration and breaking the logic.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;To explain the WHY (of non-obvious reasons)&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;// This endpoint does NOT use our standard pagination. We cap results at 500
+// because the payment processor&amp;#39;s webhook has a 30-second timeout and our
+// largest customer has ~400 transactions/second. Going higher causes us to
+// exceed their SLA and triggers rate-limiting on their side.
+async function getTransactionHistory(limit = 500) {
+    if (limit &amp;gt; 500) limit = 500;
+    return fetchTransactions({ limit });
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The constraint isn&amp;#39;t technical laziness—it&amp;#39;s a business/integration reality. Without this comment, the next person thinks it&amp;#39;s arbitrary and changes it, breaking production.&lt;/p&gt;
+&lt;h2&gt;7. Fewer Branching Points Require Less Reasoning&lt;/h2&gt;
+&lt;p&gt;Code with a lot of branching points requires more reasoning and is more error prone. As the probabilistic LLM &amp;quot;chooses&amp;quot; where to make a change within the branching points, the chances of making mistakes increases. This can be mitigated with additional reasoning, which incurs higher costs.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Lots of compounding branching points&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;function processOrder(order) {
+    if (order.items &amp;amp;&amp;amp; order.items.length &amp;gt; 0) {
+      if (order.customer) {
+        if (order.customer.isActive) {
+          if (order.total &amp;gt; 0) {
+            if (order.payment.isValid()) {
+              if (!order.isProcessed) {
+                chargeCustomer(order);
+                updateInventory(order);
+                sendConfirmation(order);
+                return true;
+              } else {
+                logError(&amp;quot;Order already processed&amp;quot;);
+                return false;
+              }
+            } else {
+              logError(&amp;quot;Invalid payment&amp;quot;);
+              return false;
+            }
+          } else {
+            logError(&amp;quot;Order total is zero&amp;quot;);
+            return false;
+          }
+        } else {
+          logError(&amp;quot;Customer inactive&amp;quot;);
+          return false;
+        }
+      } else {
+        logError(&amp;quot;No customer attached&amp;quot;);
+        return false;
+      }
+    } else {
+      logError(&amp;quot;No items in order&amp;quot;);
+      return false;
+    }
+  }
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;Few compounding branching points&lt;/strong&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-typescript&quot;&gt;function processOrder(order) {
+    if (!isValidOrder(order)) return false;
+    if (!isValidCustomer(order.customer)) return false;
+    if (!isValidPayment(order.payment)) return false;
+    if (order.isProcessed) {
+      logError(&amp;quot;Order already processed&amp;quot;);
+      return false;
+    }
+
+    chargeCustomer(order);
+    updateInventory(order);
+    sendConfirmation(order);
+    return true;
+  }
+
+  function isValidOrder(order) {
+    if (!order.items?.length) {
+      logError(&amp;quot;No items in order&amp;quot;);
+      return false;
+    }
+    if (order.total &amp;lt;= 0) {
+      logError(&amp;quot;Order total is zero&amp;quot;);
+      return false;
+    }
+    return true;
+  }
+
+  function isValidCustomer(customer) {
+    if (!customer) {
+      logError(&amp;quot;No customer attached&amp;quot;);
+      return false;
+    }
+    if (!customer.isActive) {
+      logError(&amp;quot;Customer inactive&amp;quot;);
+      return false;
+    }
+    return true;
+  }
+
+  function isValidPayment(payment) {
+    if (!payment.isValid()) {
+      logError(&amp;quot;Invalid payment&amp;quot;);
+      return false;
+    }
+    return true;
+  }
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Ironically enough, Haiku generated the fewer branching points example just fine, but created the first with errors which Sonnet was able to resolve...&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;The Payoff&lt;/h2&gt;
+&lt;p&gt;If you haven&amp;#39;t encountered these principles before, here is what each tip maps to:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Tip&lt;/th&gt;
+&lt;th&gt;Classic principle&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;&lt;tr&gt;
+&lt;td&gt;Files with a highly focused topic&lt;/td&gt;
+&lt;td&gt;Single Responsibility Principle&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Program to interfaces, not implementations&lt;/td&gt;
+&lt;td&gt;Interface Segregation + Dependency Inversion&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Deterministic validity over probabilistic reasoning&lt;/td&gt;
+&lt;td&gt;Static type safety&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Established patterns over reinventing the wheel&lt;/td&gt;
+&lt;td&gt;Design patterns&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Named constants over magic numbers&lt;/td&gt;
+&lt;td&gt;Code readability and naming&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Comment only when the why or how are not obvious&lt;/td&gt;
+&lt;td&gt;Self-documenting code&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Fewer branching points require less reasoning&lt;/td&gt;
+&lt;td&gt;Low cyclomatic complexity&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;These have been documented and argued about since the 1970s and 1980s.&lt;/p&gt;
+&lt;p&gt;For those who already knew the list: the surprising part is not the list itself. It is that the list works at all.&lt;/p&gt;
+&lt;p&gt;My starting assumption was that these principles were optimized for human cognition. We get tired. We lose context. We cannot hold 600 lines in working memory. LLMs can. So I expected them to be immune to the same quality problems we have. They are not. I have observed that a model working through a god-file makes mistakes that a model working through focused files does not, even when the full content fits within the context window. Why the optima align so closely is not something I can prove definitively. But the alignment is real, and it is the more interesting observation.&lt;/p&gt;
+&lt;p&gt;Code that requires more reasoning to understand will demand it, from humans and machines equally. We have had the right instincts about this for fifty years. It just took a machine reader to finally make the cost undeniable.&lt;/p&gt;
+</content:encoded>
+</item>
+<item>
+<title>How to Develop Great Technical Communication Skills</title>
+<link>https://yonatankorem.github.io/posts/how-to-develop-great-technical-communication-skills/</link>
+<guid>https://yonatankorem.github.io/posts/how-to-develop-great-technical-communication-skills/</guid>
+<pubDate>Wed, 15 Apr 2026 00:00:00 GMT</pubDate>
+<description>Making Your Thinking Accessible</description>
+<content:encoded>&lt;h1&gt;How to Develop Great Technical Communication Skills&lt;/h1&gt;
+&lt;p&gt;As you progress in your engineering career, you discover that today&amp;#39;s hardest problems rarely require great technical abilities - they need great communication skills. You work within a team of peers, alongside product managers, QA, marketing, and so on. With the advancements in AI coding tools, you will find that the ability to clearly convey your intent to the tool is critical.&lt;br&gt;Most people have attended a meeting that was derailed because a good technical solution was misunderstood, or one that failed after alignment slipped even when the facts were clear.&lt;br&gt;The further you advance, you&amp;#39;ll find that your impact depends less on your technical know-how and more on how well you articulate context, trade-offs, and help others maintain the mental model of a complex problem.&lt;/p&gt;
+&lt;p&gt;Great communication skills aren&amp;#39;t just about making pretty slides. They are about making your thinking accessible so people can act on them.&lt;/p&gt;
+&lt;h2&gt;Clarity vs. Compliance&lt;/h2&gt;
+&lt;p&gt;An architect presented his design for a system. By the end, we were left silent. If there were only a few unclear points, people might ask questions. His presentation muddied ideas, confused concepts, and contradicted a previously stated assumption. People were silent because they didn&amp;#39;t even know where to start and somehow we just moved forward with an unclear path.&lt;/p&gt;
+&lt;p&gt;I&amp;#39;ve written asynchronous decision documents that nurtured great questions and challenges, and ended with a decision that everyone understood completely and actively supported, avoiding agreement by fatigue.&lt;/p&gt;
+&lt;p&gt;Good, well-structured, and clear communication is the difference maker. This is effective communication.&lt;/p&gt;
+&lt;h2&gt;The Communication Framework&lt;/h2&gt;
+&lt;p&gt;After years of experience, I&amp;#39;ve come to understand that effective communication is not an innate talent; it is a process that requires planning, organization, and using the right tools. As you do this more and more, you&amp;#39;ll find that this process becomes second nature.&lt;/p&gt;
+&lt;p&gt;This process starts with two parallel tracks: Understanding the audience and the goal you are aiming for. A good presentation or document should merge the audience&amp;#39;s needs with the author&amp;#39;s goal. It is not always easy to do this, but it is always worth it. Don&amp;#39;t be afraid to ask others like your peers or mentors for help to figure this out. Once the two are clear, you will employ the right tools to create a path that easily leads the audience to the goal.&lt;/p&gt;
+&lt;h3&gt;Know Your Audience&lt;/h3&gt;
+&lt;p&gt;Understanding who your audience is, what they know, and what they need from your document or presentation is the first step in creating effective communication.
+Ask yourself:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;How well do they know the topic? Are they new to the topic or are they experts.&lt;/li&gt;
+&lt;li&gt;Do they need in depth understanding or just a high level overview.&lt;/li&gt;
+&lt;li&gt;Do they need the trade-offs and the context or are they just interested in the final decision.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;With a better understanding of your audience, you will know how to structure the information and what pitfalls to avoid.&lt;/p&gt;
+&lt;h3&gt;Planting the Flag&lt;/h3&gt;
+&lt;p&gt;Before you open a document or create a presentation, you need to &amp;quot;plant your flag&amp;quot;: define what you are trying to achieve. Without a clear destination, your communication drifts - you&amp;#39;ll bury critical information under unnecessary details, or rush past an essential point because you are not sure what matters.&lt;br&gt;When you know your goal, you can cut a focused path through the complexity. It gives your content structure and determines what you say, when you say it, what you emphasize, and what you skip.  &lt;/p&gt;
+&lt;p&gt;Different goals demand different communication strategies, and recognizing which one you are pursuing is the next step in making your message land.&lt;/p&gt;
+&lt;h2&gt;The Different Audiences&lt;/h2&gt;
+&lt;h3&gt;Developers&lt;/h3&gt;
+&lt;p&gt;Developers are pragmatic and solution-oriented. They want accuracy and completeness, and will be skeptical of claims that are not backed up by facts. This doesn&amp;#39;t necessarily mean that you have to have all the answers. It&amp;#39;s ok to say &amp;quot;I don&amp;#39;t know&amp;quot; or &amp;quot;I&amp;#39;m not sure&amp;quot;, but make sure to later check up on the question and provide an answer.&lt;/p&gt;
+&lt;p&gt;Developers often don&amp;#39;t want to waste time on fluff. They want to know what to do and how to do it. Code examples and low level diagrams usually work better than text.&lt;/p&gt;
+&lt;p&gt;Don&amp;#39;t assume that they know all the lingo, understand protocols, or are familiar with tools and frameworks. It&amp;#39;s better to provide some elaboration on it that people can skip if they want, than have none and assume they do.&lt;br&gt;Developers often feel measured against other developers (because they usually are). This causes them to take their lack of knowledge as something THEY must fix, instead of asking for a clarification. That&amp;#39;s not a bad thing, until their understanding does not align with others.&lt;/p&gt;
+&lt;p&gt;Best practices for developers:  &lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Use accurate language instead of buzzwords.&lt;/li&gt;
+&lt;li&gt;Include a glossary or references to documentation for terms and concepts that are not common knowledge.&lt;/li&gt;
+&lt;li&gt;Use code examples and low level diagrams to explain the problem and the solution.&lt;/li&gt;
+&lt;li&gt;Avoid hiding the trade-offs and negatives of a solution, even if the decision was already made. It will make you look bad when someone questions it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Architects&lt;/h3&gt;
+&lt;p&gt;Architects are the people that look at the big picture stuff. They bridge the different domains of understanding the business needs, the product as a whole, the restrictions of the tech stack, and so on. As such, they care about consistency, system boundaries, and decisions that are hard to reverse.&lt;br&gt;Unlike developers, they aren&amp;#39;t usually looking for &amp;quot;the right answer&amp;quot; - they are looking for &lt;strong&gt;consistency&lt;/strong&gt; even if it means a suboptimal solution that &amp;quot;fits&amp;quot; better.&lt;/p&gt;
+&lt;p&gt;Architects can be detached from the codebase itself as they work on higher-level decisions. Combined with their years of experience, this means they often evaluate systems through pattern matching rather than parsing out the code.&lt;/p&gt;
+&lt;p&gt;Similarly to developers, do not assume anything about their knowledge, especially when it comes to specifics: the latest framework, the trending AI models, and even the current codebase. But unlike developers, they might be ok with skimming through the details as long as they understand the big picture.&lt;br&gt;The motivation of an architect is often impact. The good ones care about actual impact. The not so good care about maintaining their &lt;strong&gt;aura of impact&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;Best practices for architects:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Use standard terminology and patterns. Avoid attempting to invent your own.&lt;/li&gt;
+&lt;li&gt;Explain how this suggestion fits into the big picture.&lt;/li&gt;
+&lt;li&gt;Use diagrams to explain the system and suggested changes without delving into code.&lt;/li&gt;
+&lt;li&gt;Don&amp;#39;t be afraid to say &amp;quot;I&amp;#39;m not sure. Let me check and get back to you.&amp;quot; when challenged. It shows that you are open to learning, you don&amp;#39;t try to fast talk your way out, and actually take the time to understand the issue.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Management&lt;/h3&gt;
+&lt;p&gt;Managers are the ones that make the decisions that impact the team/group/organization/company. Unlike architects, their decision-making process is not always based on the best technical solution, but on the best business solution.&lt;/p&gt;
+&lt;p&gt;They juggle constraints that are often invisible to others: budgets, headcount changes, long-term roadmaps, cross-team politics, and confidential HR matters. A manager might be the only person in the room who knows that Jim is about to leave and the team&amp;#39;s capacity is about to drop—but they can&amp;#39;t say it out loud.&lt;/p&gt;
+&lt;p&gt;Managers spend their day in meetings, usually overlapping ones. They switch contexts constantly and make decisions under incomplete information. Because of this, they value brevity over exhaustive detail, but they require clarity.&lt;br&gt;You cannot properly recommend a specific 3rd party service without knowing how much it will cost, how much it will save (either in terms of time or money), but they will trust your judgement that the service fits the need.&lt;br&gt;This trust is important, but do not expect blind trust. They might challenge or question your process - making sure you have considered all the angles.&lt;/p&gt;
+&lt;p&gt;Best practices for managers:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;You have to know the questions you are expected to answer. If the information they need is not included in your presentation, you might have wasted their time and be seen as ill prepared.&lt;/li&gt;
+&lt;li&gt;Start with some context to make sure the manager is on the same page. They might even remember the context from the last meeting.&lt;/li&gt;
+&lt;li&gt;Lead with the answers to the questions the manager is looking for.&lt;/li&gt;
+&lt;li&gt;Provide a concise summary of the trade-offs and the context. Use quantifiable metrics where possible.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Product&lt;/h3&gt;
+&lt;p&gt;Product managers optimize for user experience, for business value, for product-market fit. They think in terms of user flows, features, and business metrics. Technical details matter to them only when they become constraints or trade-offs that affect what they can ship.&lt;br&gt;From their perspective, engineering is a black box that can turn requirements into features. They rarely need to know the details of the implementation. They need to know what it can and cannot do, and what are the trade-offs of a solution.&lt;/p&gt;
+&lt;p&gt;When communicating technical information to product managers, it usually falls into one of two categories:  &lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Boundaries: &amp;quot;We can&amp;#39;t do X because the system cannot support it without changing this infrastructure.&amp;quot;&lt;/li&gt;
+&lt;li&gt;Trade-offs: &amp;quot;We can do X, but it won&amp;#39;t scale past 10 users&amp;quot; or &amp;quot;it will delay Y by two sprints.&amp;quot;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Product managers are often under pressure to deliver quickly and may push back on your opinions about the best technical solution. It is important to remember that this is not adversarial. Product managers and engineers are on the same team, and the goal is to deliver the best possible product.&lt;br&gt;What I found that helps most to avoid the sensation of product and engineering being in a tug-of-war is to provide the product manager with clear &amp;quot;knobs&amp;quot; and the knowledge of what will happen if you turn them, then allowing them to turn the knobs to pick the balanced outcome.&lt;br&gt;When done right, this builds trust that engineering are providing solutions and not just restrictions, and on the other hand, builds confidence that the product manager is taking the technical impact into account.&lt;/p&gt;
+&lt;p&gt;Best practices for product managers:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Lead with impact on the product, not the technical details. &amp;quot;Users will see a 2-3 second delay here&amp;quot; matters more than &amp;quot;The database query for this query is O(n^2)&amp;quot;.&lt;/li&gt;
+&lt;li&gt;Create paths, not roadblocks. If you cannot do X, first provide what CAN be done along with their trade-offs. Keep the reasons X is not possible to the end.&lt;/li&gt;
+&lt;li&gt;Quantify trade-offs where possible: time, cost, user impact, quality, and what limitations it puts on the future.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;You know the audience, now let&amp;#39;s understand what you are trying to say. &lt;/p&gt;
+&lt;h2&gt;The Different Goals&lt;/h2&gt;
+&lt;h3&gt;Explaining a Topic&lt;/h3&gt;
+&lt;p&gt;When your goal is to explain a concept or system architecture, you are attempting to build the reader&amp;#39;s mental model. This usually happens when onboarding new team members, introducing a new component, or documenting how a complex flow operates under the hood. The focus here should be heavily oriented toward the &amp;quot;why&amp;quot; and &amp;quot;how it works&amp;quot; rather than a step-by-step tutorial.&lt;/p&gt;
+&lt;p&gt;Constructing a mental model can be difficult, and different people have different abilities to build and maintain one. To achieve your goal, you need to make it as easy as possible for the reader. You build slowly, layer by layer and constantly make sure your assumptions are clear and assert that the audience is following you. &lt;/p&gt;
+&lt;p&gt;Best practices for explaining a topic:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Start with the big picture and gradually zoom in.&lt;/li&gt;
+&lt;li&gt;Apply tools that help build mental models like diagrams, analogies, and examples.&lt;/li&gt;
+&lt;li&gt;Use a clear, concise, and most importantly, consistent language.&lt;/li&gt;
+&lt;li&gt;Avoid jargon and technical terms where possible.&lt;/li&gt;
+&lt;li&gt;Use a consistent formatting.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;You need to avoid any unnecessary noise. Reduce the cognitive load as much as possible. If you change up your structure, formatting, or terminology mid-document, you force the reader to constantly re-orient themselves. This cognitive load is exhausting and makes your message harder to absorb.&lt;/p&gt;
+&lt;h3&gt;Creating Alignment&lt;/h3&gt;
+&lt;p&gt;Alignment is making sure that everyone is on the same page. It is both crucial as teams and organizations grow larger, and harder to achieve at the same time. It can also be difficult because the alignment is needed to be maintained even when you are not in the room. You cannot become the Alignment Cop. You cannot be in every meeting and discussion. The only way to achieve alignment is to create documentation that can be used to maintain alignment.&lt;/p&gt;
+&lt;p&gt;The two classic examples are:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Conflict of terminology&lt;/li&gt;
+&lt;li&gt;Terminology that appears self-evident but is not&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Conflict of terminology occurs often when different domains have different definitions for the same concept. For example, a publishing house logistical department are very interested in a book &amp;quot;Weight&amp;quot; in actual physical terms. The editorial department might consider the &amp;quot;Weight&amp;quot; of the book as a measure of the target audience. &amp;quot;This is a LIGHT read for a lazy sunday afternoon&amp;quot;. When representatives of these teams interact, they might be talking past each other without realizing it.&lt;/p&gt;
+&lt;p&gt;Self-evident terminology can be even more dangerous. This is when a term seems so obvious that no one thinks to define it. For example, when talking about &amp;quot;Engagement&amp;quot; in a software product, it seems obvious what it means. But how do you measure it? Do you care about length of time or frequency of use? Is it the leads that convert or existing users that browse your system?&lt;/p&gt;
+&lt;p&gt;Both cases can be solved by the same solution: You must be explicit. Sit down with the stakeholders and define the terms. Write them down and be diligent about it. Ambiguity is the enemy of alignment.&lt;/p&gt;
+&lt;p&gt;Best practices for creating alignment:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Use a glossary at the top. This helps avoid the audience going through half of your content before realizing they misunderstood something.&lt;/li&gt;
+&lt;li&gt;Avoid acronyms as much as possible. If you must, the first time the acronym is mentioned, it must be followed directly with the original form. The exception to this rule is when the acronym is ubiqoutus (e.g. AWS).&lt;/li&gt;
+&lt;li&gt;After giving the explicit definition, provide two or three examples using realistic use cases. If you have examples that actually happened, all the better.&lt;/li&gt;
+&lt;li&gt;The document must be widely available and stored in a familiar place. Do not store it on your personal cloud storage.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;You will know you&amp;#39;ve succeeded when people start to use these definitions and refer to this document on their own.&lt;/p&gt;
+&lt;h3&gt;Providing Instructions&lt;/h3&gt;
+&lt;p&gt;Instructions are usually needed when on-boarding someone to a project or system. You need them to understand how the system works, and you want to help them get started. Whether a git repository, a no-code platform running ad campaigns, or a CRM used by a sales representative - the rules stay the same:  &lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The guide must be clear - a user should not have questions regarding the instructions themselves.&lt;/li&gt;
+&lt;li&gt;The guide must be accurate - a user should not encounter problems or difficulties running through it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;These two sound simple enough, but in practice can be one of the more difficult documents to setup. The problem stems from the fact that when you write it, you are already on-boarded. You understand how the system works. You understand how the UI behaves. You already resolved all the issues of setting up. To create a quality instructional guide, you need to put yourself in the shoes of someone who has none of these.&lt;/p&gt;
+&lt;p&gt;Think about the last Lego set or IKEA furniture you&amp;#39;ve built. These companies are known for their instruction manuals. Both share a lot of common concepts. They familiarize you with the elements (either in advance or for each step). Each step is detailed enough to avoid overwhelming the reader, but includes all the information needed. If the step includes any ambiguity, it is resolved immediately (e.g. parts look alike, but have a specific directionality).&lt;br&gt;Now think of any product with a manual that was poorly translated into English, where the buttons are mislabeled, and the steps might have been taken from a different product.&lt;/p&gt;
+&lt;p&gt;Unlike Lego or IKEA, we get the additional difficulty or maintanence. The Lego set will always remain with the same set of bricks and the same exact build process. But your CI/CD pipeline changes or the CRM gets a UI update. You will need to maintain your guide and update it as time goes on. Doing this on your own will not work. Eventually, you&amp;#39;ll move on to another project or someone else will change something that makes your guide incorrect. Hence, the ownership of the guide belongs to everyone working on the same project.&lt;/p&gt;
+&lt;p&gt;Best practices for providing instructions:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;When UI is involved, capture screenshots. If it is terminal commands, capture the expected output.&lt;/li&gt;
+&lt;li&gt;Put the document at the most obvious place. A new user will not know where to look - it should be right in front of them.&lt;/li&gt;
+&lt;li&gt;Avoid excessive explanations. Whoever is using this guide needs to get from point A to point B, they don&amp;#39;t need to understand WHY.&lt;/li&gt;
+&lt;li&gt;Try to follow the guide on a new machine or from a fresh account. That&amp;#39;s one of the better ways to double check yourself.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Driving a Decision&lt;/h3&gt;
+&lt;p&gt;As a technical leader, you will often be asked to assist a team/group/organization/company in making a decision. Doing so has some overlap with &amp;quot;Explaining a Topic&amp;quot; in that you need to make sure the audience understands the problem and the proposed solutions. But, this is just the first step, and you can usually be more relaxed here because the people involved in the decision making tend to be familiar with the context and the problem space to some degree.&lt;/p&gt;
+&lt;p&gt;Imaging a group of you and your audience are in the woods. There is no clear path forward. There are a lot of possible ways to try and move forward, but it&amp;#39;s difficult to see where they will lead you. How would you decide where to go? One practice you can use is that you advance on your own, just a little in every direction. You study the possible path, see where it leads to, and learn the differences. One way has a lot of thorns, but seems to lead to a wide clearing. Another is much easier to traverse, but you can&amp;#39;t see far ahead. You gather all of this information and present it to the group.&lt;br&gt;&amp;quot;We are trying to get to the beach&amp;quot; - You start, because without a shared agreement on the goal there is no possible way to decide on a path.&lt;br&gt;&amp;quot;We are all experienced hikers with little equipment&amp;quot; - You explicitly state to avoid people assuming things, but also invite questions. Maybe someone forgot that they have a lot of food in their pack and even you weren&amp;#39;t aware.&lt;br&gt;&amp;quot;What we will do once we get there is not relevant right now&amp;quot; - You mention to make sure the discussion stays on track.&lt;br&gt;&amp;quot;We can go through here, which will get us to the beach faster but it has a difficult climb. We can go through there, which will take us longer but is downhill&amp;quot; - You provide the options with the pros and cons of each one to enable a discussion. Do you have enough food for the longer path? Is everyone able to make the climb?&lt;/p&gt;
+&lt;p&gt;This is the same process for technical decisions as well. You are presenting, because you are the one that studied the different paths. You start by aligning everyone on the goal, the current situation, and important points to consider. To prevent the discussion from steering off, you also note topics that are related, but are not relevant. Finally, you present the available options without judgement to enable an open discussion.&lt;/p&gt;
+&lt;p&gt;Best practices for driving a decision:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;You want to drive towards a discussion. Leave room for comments and questions.&lt;/li&gt;
+&lt;li&gt;An obvious path with non-obvious obstacles MUST be described even if, and especially if it is clearly a bad option. If you won&amp;#39;t mention it, someone else will and you&amp;#39;ll waste time talking about it.&lt;/li&gt;
+&lt;li&gt;If you have a preferred option, present it first. You want the group to compare other options to it so that it will be clear why it is better.&lt;/li&gt;
+&lt;li&gt;Do NOT skip options that you object to. When someone else suggests it, you will seem less professional for it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Putting It All Together&lt;/h2&gt;
+&lt;p&gt;A new D2C (Direct to Consumer) business initiative meant creating a funnel that will allow us to gain high resolution data on how the different funnel sections are doing as well as low resolution data to enable sales reps to best communicate with the customers.&lt;br&gt;It took very little time before the business leadership, the marketing team, the data analysts, and operations team developed their own understanding of what each funnel stage means, how a customer travels down it, and how to differentiate between customers in different funnel stages. This quickly led to confusion and arguments.&lt;/p&gt;
+&lt;p&gt;To help resolve this I understood that the document I was going to create will be used by executives and developers and the goal is to create alignment between them. I knew that the executives will need concrete answers and not a debate. The developers will need technical details in order to build what the project needs. I started to interview each team to detect the gaps and eventually had a meeting with a representative from each team. In that meeting, we created the following document:&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Glossary&lt;/strong&gt;
+| Terminology | Meaning |
+| Contact Information | At least first name and email address |
+| Successful Meeting | The sales rep completed the call and marked it as &amp;quot;successful&amp;quot; in the CRM |
+...&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;The Funnel&lt;/strong&gt;
+&lt;em&gt;Stage A&lt;/em&gt;: A user is considered to be in this stage when&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;They provided us with contact information.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;em&gt;Stage B&lt;/em&gt;: A user is considered to be in this stage when&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;They match the criteria for &lt;em&gt;stage A&lt;/em&gt;.&lt;/li&gt;
+&lt;li&gt;They scheduled a meeting with our sales team.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;em&gt;Stage C&lt;/em&gt;: A user is considered to be in this stage when&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;They match the criteria for &lt;em&gt;stage B&lt;/em&gt;.&lt;/li&gt;
+&lt;li&gt;They have at least one successful meeting recorded.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;em&gt;Stage D&lt;/em&gt;: ....&lt;/p&gt;
+&lt;p&gt;Think of a Venn Diagram made of circles that get smaller and smaller, completely contained in the previous circle. Each stage had to tighten the constraints in order to uniquely define each one. The language used in the document was selected to avoid conflicts and ambiguity. Basic concepts got a data level definition to align the operations team to know what is expected of them and the data analysts that were building dashboards based on the data.&lt;/p&gt;
+&lt;p&gt;The glossary helps connect the business language to technical details. The funnel definition does the reverse: uses boolean criteria to describe the business language.&lt;/p&gt;
+&lt;p&gt;Even though the document was short, and seemed to be obvious, it was critically needed to both START to create alignment and maintain it when questions were surfaced.&lt;/p&gt;
+&lt;hr&gt;
+&lt;p&gt;Now all that remains is to start communicating more and more. Practice makes perfect, and hopefully these tools will assist you to make it less scary and more natural.&lt;/p&gt;
+</content:encoded>
+</item>
+<item>
+<title>The Dangerous Illusion of the 10x AI Engineer</title>
+<link>https://yonatankorem.github.io/posts/the-dangerous-illusion-of-the-10x-AI-engineer/</link>
+<guid>https://yonatankorem.github.io/posts/the-dangerous-illusion-of-the-10x-AI-engineer/</guid>
+<pubDate>Sat, 28 Mar 2026 00:00:00 GMT</pubDate>
+<description>AI didn't just speed you up, it made your mistakes scale.</description>
+<content:encoded>&lt;h1&gt;The Dangerous Illusion of the 10x AI Engineer&lt;/h1&gt;
+&lt;h2&gt;AI didn’t just speed you up—it made your mistakes scale&lt;/h2&gt;
+&lt;hr&gt;
+&lt;p&gt;For years, the industry has tried to define what makes a “10x engineer.” The answers varied, but they rarely had much to do with raw output. The best engineers weren’t the ones who wrote the most code—they were the ones who made the best decisions.&lt;/p&gt;
+&lt;p&gt;AI changes the equation, but not in the way people think.&lt;/p&gt;
+&lt;p&gt;Yes, it dramatically increases output. It drives the cost of writing code toward zero. Entire categories of friction: syntax, boilerplate, even unfamiliar frameworks, start to disappear.&lt;/p&gt;
+&lt;p&gt;And that’s exactly where the illusion begins.&lt;/p&gt;
+&lt;p&gt;Because when the cost of producing code collapses, the cost of &lt;em&gt;bad decisions&lt;/em&gt; becomes the dominant risk. AI doesn’t just help you move faster, it helps you move faster in the wrong direction at a much larger scale while making you feel confident.&lt;/p&gt;
+&lt;p&gt;This is the dangerous illusion of the 10x AI engineer.&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;AI &lt;em&gt;Does&lt;/em&gt; Change Something Real&lt;/h2&gt;
+&lt;p&gt;To deny the actual impact AI has, and will continue to have, on software development would be naive at best, and dishonest at worst. These days, when I need to compare the APIs of multiple competing services, I don&amp;#39;t bother searching their docs. I send an agent to do it and just verify the results. Anyone can do this. If you have an idea that you want to implement and you are not sure how, agents got your back.&lt;br&gt;We used to chase our project manager around, trying to get latency limits. &amp;quot;What is the longest time it is valid for the app to load?&amp;quot; It was difficult because it is an amorphous &amp;quot;thing&amp;quot; to define without actually seeing it in action. Now, we built a tiny app that the project manager can use, play around with sliders that determine various load times and delays, and hit &amp;quot;play&amp;quot; to get a visualization of how the website will load. This sort of one off development would never happen without AI. The ROI for it would not be good enough. Now? We don&amp;#39;t bother even asking if we should do it.&lt;/p&gt;
+&lt;p&gt;This new ability allows you to replace old development patterns with better ones because the investment on them is so small, that the ROI is now much greater.&lt;/p&gt;
+&lt;p&gt;We now have a new tool in our toolbox, and it&amp;#39;s pretty amazing. But people might be signing a dark bargain by using it.&lt;/p&gt;
+&lt;h2&gt;It was never about output&lt;/h2&gt;
+&lt;p&gt;I worked with Tim. Tim was one of the best engineers I&amp;#39;ve ever met.&lt;br&gt;Tim did not write code or documents faster than the rest. He didn&amp;#39;t complete more tickets than the rest.&lt;/p&gt;
+&lt;p&gt;His scope of knowledge was immense. He was able to tackle any problem, implement any feature, all while maintaining high quality. He constantly found the bottlenecks that slowed the team down and found ways to fix them. He pushed back on changes that the product manager asked for that created inconsistencies, and pushed back on the development team when they wanted to implement monitoring tools instead of using an off the shelf tool. &lt;/p&gt;
+&lt;p&gt;Tim was a 10x engineer.&lt;/p&gt;
+&lt;p&gt;Tools like Codex, Cursor, or Claude Code do not make you into a 10x engineer. They just amplify YOU ten times.
+When you ask them to change the color of the buttons to Magenta, they will never tell you that Magenta is a bad choice for your color scheme. Or that to do so, it&amp;#39;ll need to modify 37 places because no one told it to create a proper theme. They will happily do it, one way or another.&lt;/p&gt;
+&lt;p&gt;These tools do not give you experience, knowledge, or judgment. They just give you speed.
+And speed, it turns out, is corrosive to judgment in ways I didn&amp;#39;t expect.&lt;/p&gt;
+&lt;p&gt;I noticed it in myself. AI&amp;#39;s output is voluminous, and reviewing voluminous output is cognitively expensive. So I started rationalizing. The first few paragraphs look good, so the rest is probably fine. The overall structure seems right, so I won&amp;#39;t go line by line. I told myself this was pragmatism. It was lowered standards, dressed up as efficiency.&lt;/p&gt;
+&lt;h2&gt;Uncle Bob is still right&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;The only way to go FAST, is to go WELL&lt;br&gt;&lt;em&gt;Uncle Bob (Robert Martin)&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;This quote is basically ancient by software development standards. It has never been more relevant. It seems like everyone except R&amp;amp;D want everything to go as fast as possible. Cut whatever corners you need because this feature needs to go live ASAP.&lt;br&gt;Good R&amp;amp;D teams try to create the balancing act of slowing down in order to go fast.&lt;/p&gt;
+&lt;p&gt;AI says: &amp;quot;You want fast? I&amp;#39;ll show you fast!&amp;quot;.&lt;/p&gt;
+&lt;p&gt;It creates thousands of lines of code handling edge cases that will never happen. Files and files of documentation that will recursively eat up tokens and context in your next conversation. Or it&amp;#39;ll just remove your production environment. &lt;a href=&quot;https://www.reddit.com/r/cybersecurity/comments/1rbnwlf/amazon_kiro_deleted_a_production_environment_and/&quot;&gt;Just ask Amazon AWS&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;That is not quality. That is not &amp;quot;well&amp;quot;. You only feel fast. This is the illusion of the 10x AI engineer.&lt;/p&gt;
+&lt;h2&gt;Didn&amp;#39;t you want a short feedback loop?&lt;/h2&gt;
+&lt;p&gt;The fast feedback loop is real — but only for visible problems.
+The bug that crashes the app. The feature users ignore. The query that times out under load. AI helps you find these faster, and fix them faster.&lt;/p&gt;
+&lt;p&gt;The problem is that AI&amp;#39;s failure mode isn&amp;#39;t the visible bug. It&amp;#39;s the decision that looked fine, passed review because there was too much code to review carefully, and quietly accumulated interest for six months before anyone noticed. It&amp;#39;s the architectural assumption baked into generated code that nobody wrote intentionally and nobody owns. It&amp;#39;s the moment, eighteen months from now, when your team sits in a room and realizes that adding any new feature requires untangling something fundamental — and nobody remembers why it was built that way, because nobody built it. It just appeared.&lt;/p&gt;
+&lt;p&gt;That&amp;#39;s not a fast feedback loop problem. That&amp;#39;s a compounding debt problem.
+And AI doesn&amp;#39;t just create debt at a normal rate. It creates it at the rate it creates everything else — faster than any team has ever been able to sustain. You get ten times the output. You also get ten times the liability. The velocity you feel today is partly borrowed from the team that has to work in this codebase a year from now.&lt;/p&gt;
+&lt;p&gt;Uncle Bob&amp;#39;s point was never about craftsmanship for its own sake. It was about this: the shortcuts you take today don&amp;#39;t disappear. They become the floor of everything you build next.&lt;/p&gt;
+&lt;p&gt;AI didn&amp;#39;t repeal that. It just made the borrowing feel free.&lt;/p&gt;
+</content:encoded>
+</item>
+</channel>
+</rss>
