@@ -80,7 +80,9 @@ whenever the situation changes significantly.*
 
 ## Deployment
 
-Pushing to `main` automatically deploys to GitHub Pages. There is no build step — the site is pure static HTML/CSS/JS (no framework, no bundler) unless one is introduced later.
+Pushing to `main` automatically deploys to GitHub Pages. GitHub does not build anything: it serves the committed HTML as is.
+
+The HTML pages, `feed.xml` and `sitemap.xml` are generated. Never edit them by hand. Edit the markdown, `home.html`, `template.html` or `build.js`, then run `npm run build` and commit the output with the change.
 
 ## Site Content
 - See @README.md for details.
