@@ -63,6 +63,10 @@ nav .container {
 }
 .nav-links a:hover { color: var(--text); text-decoration: none; }
 .nav-links a.active { color: var(--accent); }
+@media (max-width: 480px) {
+    .nav-links { gap: 14px; }
+    .nav-links a { letter-spacing: 0.04em; }
+}
 
 /* Back link on detail pages */
 .back-link {
