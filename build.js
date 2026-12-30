@@ -88,7 +88,9 @@ writePage({
     path: '/',
     title: `${AUTHOR} — Software Architect`,
     description: TAGLINE,
-    content: read('home.html'),
+    content: read('home.html')
+        .replace('{{latestPosts}}', () => posts.slice(0, 3).map(postCard).join('\n'))
+        .replace('{{subscribe}}', () => SUBSCRIBE),
 });
 
 writePage({
