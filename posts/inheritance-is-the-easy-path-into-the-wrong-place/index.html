@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inheritance Is The Easy Path Into The Wrong Place — Yonatan Korem</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</head>
+<body>
+
+    <nav>
+        <div class="container">
+            <a href="/" class="nav-name">
+                <svg width="26" height="24" viewBox="0 0 84 78" aria-hidden="true">
+                    <polygon points="42,0 84,23 42,46 0,23" fill="#60A5FA" fill-opacity="0.55"/>
+                    <polygon points="42,16 84,39 42,62 0,39" fill="#60A5FA" fill-opacity="0.74"/>
+                    <polygon points="42,32 84,55 42,78 0,55" fill="#60A5FA" fill-opacity="0.95"/>
+                </svg>
+                <span class="nav-wordmark">yonatan<span>.korem</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="/posts/" class="active">Posts</a>
+                <a href="/projects/">Projects</a>
+                <a href="/about/">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+<a href="/posts/" class="back-link">← posts</a>
+<article class="prose" style="padding-top: 24px;">
+<h1>Inheritance Is The Easy Path Into The Wrong Place</h1>
+<h2>I&#39;ve seen problems bent to fit a tree. The tree was rarely the problem&#39;s actual shape.</h2>
+<hr>
+<p>Inheritance can feel like the most powerful tool. The &quot;is-a&quot; relationship makes it all feel principled and deliberate. A <code>Manager</code> is an <code>Employee</code>. A <code>Circle</code> is a <code>Shape</code>. Once you can say &quot;is-a&quot; out loud, extending a base class feels less like a choice and more like the correct answer.</p>
+<p>When applied properly, inheritance is exactly the right move. The problem starts when &quot;is-a&quot; becomes a &quot;one-size-fits-all&quot; expression. An API endpoint &quot;is-an&quot; event handler. A <code>Stack</code> &quot;is-a&quot; <code>Vector</code>. It sounds right, but the fit is in name alone. When you start defaulting to inheritance, it feels like the right call, but you start to treat two elements that share a behavior or a dependency as an obvious fit.</p>
+<h2>The example everyone learns from</h2>
+<p>Almost every OOP course teaches a version of this:</p>
+<pre><code class="language-typescript">class Employee {
+  pay() { ... }
+  generateHoursReport() { ... }
+  assignVehicle() { ... }
+}
+
+class Manager extends Employee {
+  assignEmployee() { ... }
+}
+
+class CEO extends Manager { }
+</code></pre>
+<p>Read it as taxonomy and it is airtight. A CEO is a manager. A manager is an employee. A CEO is an employee. Everyone shares the base behavior, each level adds a bit more.</p>
+<p>The structure is technically correct, but is it the only one?</p>
+<h2>The first crack: what is this class actually responsible for?</h2>
+<p>The Single Responsibility Principle gets quoted as &quot;a class should do one thing.&quot; The version Robert Martin later settled on is sharper: a module should have only one reason to change.</p>
+<p>So look at <code>Employee</code> again and ask who can force a change to it:</p>
+<ol>
+<li><strong>Payroll</strong> changes how salary is calculated. <code>pay</code> changes.</li>
+<li><strong>Fleet</strong> decides only managers get a vehicle this year. <code>assignVehicle</code> changes.</li>
+<li><strong>HR</strong> swaps reporting tools and wants a new template. <code>generateHoursReport</code> changes.</li>
+</ol>
+<p>That is three departments holding three independent reasons to edit the same class. As a single class, this problem has nothing to do with inheritance. But add it into the mix and you hide the problem in the inheritance tree as these dependencies become less visible.</p>
+<h2>What that actually costs you</h2>
+<p>Outside courses and examples, two things go wrong in practice. The first you can see in the class list. The second is easily missed, which enables the cost to slowly grow larger and larger.</p>
+<p><strong>The tree starts modeling your class names instead of your domain.</strong></p>
+<p>To continue with the <code>Employee</code> example, add a <code>Contractor</code>. They file an hours report, but you do not pay them through this system, you pay their company. So <code>Contractor extends Employee</code> drags in a <code>pay</code> method that should not exist. Flip it the other way and an <code>Employee</code> is not a <code>Contractor</code> either. So you invent a base class that represents nothing real, purely to have something to extend from.</p>
+<p>Do that a few more times and you know exactly where it ends. A year later the hierarchy contains <code>RootEmployee</code>, <code>ContractorWithVehicle</code>, and a <code>BaseManager</code> that is a manager that manages no one. None of those are concepts in your business. They are scars left by forcing every relationship through &quot;is-a&quot;.</p>
+<p>That rot is ugly, but it is at least visible. You can read the class list and tell something went wrong. The second failure shows you nothing.</p>
+<p><strong>A subclass inherits a side effect it cannot see and never asked for.</strong></p>
+<p>Remember <code>generateHoursReport</code>, one of the three jobs we stapled to <code>Employee</code>. The root was written long ago, and it does two things: it builds the report, and as a final step it persists it. Back then every report was a CSV, so persistence writes a <code>.csv</code> file:</p>
+<pre><code class="language-typescript">class Employee {
+  generateHoursReport(data: Row[]): string {
+    const content = this.buildReport(data);
+    this.persistReport(content);              // defined once, inherited by every report below
+    return content;
+  }
+
+  protected buildReport(data: Row[]): string {
+    return toCsv(data);
+  }
+
+  protected persistReport(content: string): void {
+    storage.write(`reports/${this.id}.csv`, content);
+  }
+}
+</code></pre>
+<p>By now the tree underneath it is large: dozens of slightly different employees, four and five levels deep, each adding a small feature or changing a behavior. Then, a new requirement lands: executives want their hours report as HTML. You find the leaf you need to change and do the obvious, correct thing. You override the part that builds the content:</p>
+<pre><code class="language-typescript">class ExecutiveLevelManager extends PeopleManager {
+  protected buildReport(data: Row[]): string {
+    return toHtml(data);
+  }
+}
+</code></pre>
+<p>You were not careless. You overrode exactly the method meant for extension, and your unit test confirms it returns valid HTML. Every other class in the tree still passes its own tests, because none of them changed.</p>
+<p>The system is broken anyway. <code>generateHoursReport</code> builds your HTML, then runs the inherited <code>persistReport</code>, which saves it to a file named <code>report.csv</code>. Downstream, the pipeline that ingests <code>reports/*.csv</code> parses your HTML as comma-separated values. Nothing fails in your code. It fails somewhere else, later, in a system you have never opened, with an error that points nowhere near the class you wrote.</p>
+<p>No test caught it because there was nothing you knew to test. You did not know the side effect existed. It lived in the root, four classes above you, in a method you had no reason to open.</p>
+<p>You could teach <code>persistReport</code> to pick the extension from the format, of course. But <code>persistReport</code> is shared by every class in the tree. First you have to suspect that a method you never touched is the culprit, then change it without breaking the dozens of classes that depend on it.</p>
+<p>None of this is carelessness on anyone&#39;s part. It is the design making the cheap path the wrong one.</p>
+<h2>The depth was never a discipline problem</h2>
+<p>There is a fair objection to all of this: the real mistake was letting the tree grow that deep, and a disciplined team would have capped it long ago. The instinct is right. But in real life situations, by the time you actually noticed, it is too far gone.</p>
+<p>Nobody sat down and designed a five-level hierarchy. Each <code>extends</code> was added the day it was needed, and on that day it was the smallest, most reasonable change on the table. A new kind of employee, a new kind of report, one more subclass. No single one of those decisions ever looks like the mistake, which is exactly why the tree keeps deepening and why no review ever stops it.</p>
+<p>And the growth is not linear, because <code>Employee</code> has more than one reason to change. Payment varies, reporting varies, vehicle policy varies. Put all of that in one tree and the levels multiply. To cover four payment types, four report types, and four vehicle policies, a single hierarchy has to spell out the combinations, and you are heading toward as many as sixty-four leaf classes, stacked one axis on top of the next. That is where a name like <code>ContractorWithVehicle</code> comes from. The combination had nowhere to live except the class name.</p>
+<p>Finding and fixing it early only ever offers two roads. Refactor to a different shape, which is the argument of this whole post. Or keep going and add the missing combinations as still more classes, which makes the multiplication worse. There was never a disciplined version of the deep tree. The depth is simply what it costs to model several independent concerns with one inheritance hierarchy, and the way out is to stop multiplying and start adding.</p>
+<h2>Compose the behaviors instead</h2>
+<p>Here is the same system built around what each part <em>does</em>, not what the employee <em>is</em>:</p>
+<pre><code class="language-typescript">interface PaymentStrategy {
+  pay(): void;
+}
+
+interface HoursReporter {
+  generateHoursReport(): Report;
+}
+
+interface VehiclePolicy {
+  assignVehicle(): void;
+}
+
+class Employee {
+  constructor(
+    private payment: PaymentStrategy,
+    private reporter: HoursReporter,
+    private vehicle: VehiclePolicy,
+  ) {}
+
+  pay()                 { this.payment.pay(); }
+  generateHoursReport() { return this.reporter.generateHoursReport(); }
+  assignVehicle()       { this.vehicle.assignVehicle(); }
+}
+
+const employee = new Employee(
+  new SalariedPayment(),
+  new HourlyReporter(),
+  new LeasedVehicle(),
+);
+
+const ceo = new Employee(
+  new ExecutivePayment(),
+  new HourlyReporter(),
+  new CompensatedVehicle(),
+);
+</code></pre>
+<p>One <code>Employee</code> class. The differences between an employee, a manager, and a CEO are no longer levels in a tree; they are the behaviors you hand the constructor. The <code>Contractor</code> that warped the tree earlier is now just a different combination: a real <code>HoursReporter</code>, and a payment behavior that does nothing because you do not pay them here. No fake base class required.</p>
+<p>And the silent coupling is gone by construction. The reporter is its own object that you build and hand to the employee. An HTML reporter carries its own persistence, chosen on purpose, sitting right there in the code that constructs it. There is no parent quietly contributing a <code>.csv</code> write from a few lines up, because there is no parent. To couple two behaviors now, you have to wire them together yourself, which is the point.</p>
+<h2>Inheritance still has a job</h2>
+<p>This is not a story about deleting <code>extends</code> from the language. Notice where inheritance survived in that refactor: <em>inside</em> a single behavior. <code>SalariedPayment</code>, <code>ExecutivePayment</code>, and <code>HourlyPayment</code> can absolutely share a base, because there the &quot;is-a&quot; is real and total. Every one of them genuinely is a <code>PaymentStrategy</code>, and any of them can stand in for the others wherever a <code>PaymentStrategy</code> is expected.</p>
+<p>No wonder that this pattern works well. It is the Liskov Substitution Principle. A subtype has to be usable anywhere its supertype is, without breaking what the caller was promised, in every context the parent is used and not only the convenient ones. The HTML report failed exactly this test. <code>ExecutiveLevelManager</code> could not stand in for the class above it without breaking what <code>persistReport</code> quietly guaranteed. It looked like a subtype. It did not behave like one. When substitution genuinely holds, inheritance is the right call and the tree stays shallow and honest. When it only sort of holds, you are about to grow a <code>ContractorWithVehicle</code>.</p>
+<p>And composition is not free. You trade one tree for a scatter of small objects and the wiring that assembles them, and that wiring brings failure modes of its own. There is no silver bullet here, only the removal of a default.</p>
+<p>The ways composition goes wrong are real enough to deserve their own post.</p>
+<p>Even so, the composition version is easier to test, since each behavior stands alone with nothing to mock around it, and it lands on the right side of Liskov and Interface Segregation. Those are consequences, not the reason. The reason is that it models the problem you actually have.</p>
+<h2>It is about picking the right tool for the job: no defaults</h2>
+<p>Inheritance is easy to default into because the &quot;is-a&quot; requirement is too vague.</p>
+<p>When you find yourself writing <code>class X extends Y</code>, run one check before you commit to it. Ask whether <code>X</code> <em>is</em> a <code>Y</code> everywhere a <code>Y</code> gets used, or whether <code>X</code> just <em>has</em> some of what <code>Y</code> does. Most of the time, if you are honest, the answer is &quot;has&quot;. Build for that answer, and the weird base classes never get born.</p>
+</article>
+<button class="share-button" type="button">↗ Share</button>
+<script src="/assets/share.js" defer></script>
+<div class="subscribe-block">
+    <p class="subscribe-label">More like this in your inbox</p>
+    <iframe title="Subscribe by email" width="540" height="270" src="https://e66acbad.sibforms.com/serve/MUIFALrrjAC76CNXjVLpzaS2--GmEkw2SuBgQCIqUJ7xBiloiEBkMAWC0vylSwBxa3x0wgu0oPq0Pi-3MguJ79dwl62eC7lLmgfWxzwrVOhZpSqvOU7SBeHS9P23jO-3T93vUY58MmoGakIA4QiO6gyLVNn62wgr9g0ppMXINunuKHDi2zTxtCznaSj0SvbBm0vjYzCzRGa2gbTsfQ==" frameborder="0" scrolling="auto" allowfullscreen style="display:block;margin-left:auto;margin-right:auto;max-width:100%;"></iframe>
+</div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>yonatan.korem@gmail.com</p>
+            <p><a href="https://github.com/yonatankorem">github.com/yonatankorem</a></p>
+        </div>
+    </footer>
+
+</body>
+</html>

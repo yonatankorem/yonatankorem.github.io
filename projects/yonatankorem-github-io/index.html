@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>This Site Itself — Yonatan Korem</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</head>
+<body>
+
+    <nav>
+        <div class="container">
+            <a href="/" class="nav-name">
+                <svg width="26" height="24" viewBox="0 0 84 78" aria-hidden="true">
+                    <polygon points="42,0 84,23 42,46 0,23" fill="#60A5FA" fill-opacity="0.55"/>
+                    <polygon points="42,16 84,39 42,62 0,39" fill="#60A5FA" fill-opacity="0.74"/>
+                    <polygon points="42,32 84,55 42,78 0,55" fill="#60A5FA" fill-opacity="0.95"/>
+                </svg>
+                <span class="nav-wordmark">yonatan<span>.korem</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="/posts/">Posts</a>
+                <a href="/projects/" class="active">Projects</a>
+                <a href="/about/">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+<a href="/projects/" class="back-link">← projects</a>
+<div style="padding: 32px 0 0;">
+    <div style="margin-bottom:8px;">
+        <span style="font-size:1.4rem;font-weight:700;color:var(--text);margin-right:12px;">This Site Itself</span>
+        <span class="badge badge-active">active</span>
+    </div>
+    <a href="https://github.com/yonatankorem/yonatankorem.github.io" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:0.75rem;color:var(--text-muted);">github.com/yonatankorem/yonatankorem.github.io</a>
+</div>
+<article class="prose">
+<h1>Agentic Website Development with Claude Code</h1>
+<h2>What This Project Is</h2>
+<p>This is a GitHub Pages website built with an unusual constraint: <strong>every meaningful development decision passes through a structured agentic workflow</strong> powered by Claude Code. The website itself is unremarkable — static content, standard tooling. The interesting part is the scaffolding around it.</p>
+<p>Most agentic coding setups optimize for speed: let the agent run, ship fast, clean up later. This project optimizes for something different — <strong>quality, pushback, and genuine engineering judgment</strong>. The agents here are configured to behave like cautious senior engineers, not eager interns.</p>
+<hr>
+<h2>The Problem This Solves</h2>
+<p>Agentic coding workflows tend to fail in predictable ways:</p>
+<ul>
+<li>The agent takes the path of least resistance instead of the right path</li>
+<li>It never questions whether the requirement makes sense</li>
+<li>It builds confidently in the wrong direction, then needs expensive correction</li>
+<li>It handles ambiguity by guessing silently, not by asking</li>
+<li>It produces code that works today but creates debt for tomorrow</li>
+</ul>
+<p>The configuration in this project attacks each of these failure modes directly.</p>
+<hr>
+<h2>The Core Laws (CLAUDE.md)</h2>
+<p>Everything in this project flows from four laws defined in <code>CLAUDE.md</code>. They are <strong>priority-ordered</strong> — when they appear to conflict, the lower-numbered law wins.</p>
+<h3>Law I — It is OK to be wrong. It is not OK to keep going when wrong.</h3>
+<p>The agent is explicitly told to <strong>stop and backtrack</strong> when it hits unexpected resistance. Choosing a direction and being wrong is normal. Continuing down a wrong path after encountering friction is not. A wrong assumption abandoned at step 2 costs far less than one discovered at step 10.</p>
+<p>This law exists because the default behavior of most LLMs under uncertainty is to keep going. Momentum feels like progress. This law breaks that pattern.</p>
+<h3>Law II — Simpler is always better.</h3>
+<p>No abstractions that don&#39;t earn their place. No defensive edge-case handling for things that haven&#39;t happened yet. No over-engineering for hypothetical futures. The agent is explicitly told: <strong>the best code is the code that doesn&#39;t need to exist</strong>.</p>
+<p>This law is a direct counterweight to the tendency of LLMs to add layers, helpers, and indirection as a form of apparent thoroughness.</p>
+<h3>Law III — Question the brief before executing it.</h3>
+<p>Before building, the agent is expected to surface hidden assumptions, push back on ambiguous requirements, and make tradeoffs explicit. A clarifying question now is cheaper than a wrong deliverable later.</p>
+<p>This is the most counter-cultural law. Most prompting practices reward responsiveness — just do the thing. This law rewards restraint and skepticism.</p>
+<h3>Law IV — Asking for help is not failure. Silent struggle is.</h3>
+<p>When the path forward is genuinely unclear, the agent escalates — either to the user or to a specialist subagent. The preference for appearing capable should never produce a worse outcome than a brief check-in would have.</p>
+<hr>
+<h2>The Workflow: From Idea to Shipped Code</h2>
+<p>The development workflow has four distinct stages, each with its own tool.</p>
+<pre><code>Idea → Deep Dive → PRD → Implementation Plan → Phase Execution
+</code></pre>
+<h3>Stage 1: Deep Dive (Stress-Testing the Idea)</h3>
+<p>Before anything is written down, the <code>deep-dive</code> skill interviews the developer <strong>relentlessly</strong>. It walks down every branch of the decision tree, one question at a time, providing its recommended answer for each.</p>
+<p>The key design decisions in this skill:</p>
+<p><strong>Two-phase structure.</strong> The interview explicitly separates <em>what/why</em> (feature discovery) from <em>how</em> (implementation discovery). Jumping to implementation before requirements are clear is a common mistake. The skill signals the phase transition explicitly, giving the developer a chance to catch gaps.</p>
+<p><strong>One question at a time.</strong> This is an interview, not a questionnaire. The conversational format forces real engagement rather than bulk-answering a list.</p>
+<p><strong>Codebase exploration.</strong> If a question can be answered by looking at the code, the agent looks at the code instead of asking. Questions are reserved for genuine unknowns.</p>
+<p><strong>The goal is shared understanding, not documentation.</strong> The interview surfaces hidden assumptions on both sides — the developer&#39;s and the agent&#39;s. Once those are resolved, a PRD is drafted.</p>
+<hr>
+<h3>Stage 2: PRD (Product Requirements Document)</h3>
+<p>The deep dive produces a PRD. This is the artifact that captures <em>what</em> is being built and <em>why</em>, with enough specificity to drive planning but without locking in implementation details prematurely.</p>
+<p>The PRD is the handoff document between &quot;we understand the problem&quot; and &quot;we know how to solve it.&quot;</p>
+<hr>
+<h3>Stage 3: PRD to Implementation Plan</h3>
+<p>The <code>prd-to-plan</code> skill takes the PRD and produces a detailed, <strong>phase-based implementation plan</strong>. This is not a flat task list — it&#39;s a structured breakdown where:</p>
+<ul>
+<li>Every <strong>phase</strong> is independently shippable and testable</li>
+<li>Every <strong>task</strong> is a single, focused commit</li>
+<li>Phase boundaries are chosen deliberately: to de-risk the riskiest parts early, to enable parallel work, or to deliver incremental value</li>
+<li>The plan reflects the <strong>actual state of the codebase</strong>, not an idealized architecture</li>
+</ul>
+<p>The skill does codebase exploration before writing the plan. It maps existing patterns, identifies affected modules, spots integration points, and assesses complexity. The output plan is grounded in reality.</p>
+<p>Each phase in the plan includes:</p>
+<ul>
+<li>A clear goal and rationale for why it comes now</li>
+<li>Atomic tasks with file-level specificity</li>
+<li>Acceptance criteria and verification steps (where warranted)</li>
+<li>Rollback procedures for risky changes</li>
+</ul>
+<p>The key design principle: <strong>phases are hard checkpoints</strong>. Each one is a stopping point where work is reviewed before proceeding. This is not a continuous pipeline.</p>
+<hr>
+<h3>Stage 4: Phase Execution</h3>
+<p>The <code>implement-phase</code> skill takes the plan and implements one phase at a time. It:</p>
+<ol>
+<li><strong>Verifies prerequisites</strong> — checks that the phase isn&#39;t already complete and that dependency phases are marked done</li>
+<li><strong>Creates a dedicated branch</strong> — each phase gets its own branch (<code>phase-{n}-{slug}</code>)</li>
+<li><strong>Implements tasks with individual commits</strong> — each task becomes one focused, reviewable commit</li>
+<li><strong>Reports completion and stops</strong> — the agent presents a completion report and <strong>waits for explicit human approval</strong> before marking the phase done</li>
+</ol>
+<p>This last point is critical. The agent does not mark phases complete on its own. It does not start the next phase automatically. It stops and asks. This keeps humans in the review loop at every meaningful checkpoint, while the changes are small and manageable.</p>
+<hr>
+<h2>Why This Architecture Works</h2>
+<h3>The Laws Govern Everything</h3>
+<p>The four Core Laws in <code>CLAUDE.md</code> aren&#39;t suggestions. They apply at every stage — during the deep dive, during planning, during execution. When the agent encounters an unexpected complexity mid-implementation, Law I tells it to stop. When it&#39;s tempted to add a helpful abstraction, Law II tells it not to. When a requirement is underspecified, Law III tells it to push back before building.</p>
+<p>The laws create a consistent decision framework that persists across the entire workflow, not just at task boundaries.</p>
+<h3>Quality Is Upstream</h3>
+<p>Most quality problems in software originate in requirements and design, not in implementation. By front-loading the deep dive and PRD stages, the hardest questions get answered before any code is written. The implementation plan exists to execute a well-understood design, not to figure out the design while building.</p>
+<h3>Small Surface Area, High Confidence</h3>
+<p>Atomic tasks and phase-isolated branches mean every code change is narrow and reviewable. There are no &quot;big bang&quot; merges. There&#39;s no state where the codebase is half-way through a feature and broken. Each phase leaves the system in a shippable state.</p>
+<h3>The Agent Pushes Back</h3>
+<p>This is the most unusual part. The agents here are not configured to maximize helpfulness in the naive sense. They&#39;re configured to surface problems, ask hard questions, and refuse to proceed when proceeding would be wrong. This is closer to how a good senior engineer behaves than how most AI coding assistants behave.</p>
+<p>The deep dive skill challenges the developer&#39;s assumptions. The planning skill grounds the plan in codebase reality. The execution skill verifies prerequisites and waits for approval. At every stage, the agent is working <em>with</em> the developer to produce the right outcome — not racing to complete the task.</p>
+<hr>
+<h2>Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CLAUDE.md</code></td>
+<td>Core laws that define the agent&#39;s judgment framework and priority rules</td>
+</tr>
+<tr>
+<td><code>deep-dive</code></td>
+<td>Stress-tests ideas through structured interviewing before anything is built</td>
+</tr>
+<tr>
+<td><code>prd-to-plan</code></td>
+<td>Converts requirements into a grounded, phase-based execution plan</td>
+</tr>
+<tr>
+<td><code>implement-phase</code></td>
+<td>Executes one phase at a time with checkpoints and human approval gates</td>
+</tr>
+</tbody></table>
+<p>The website is just content. The system around it is an experiment in building agentic workflows that behave like careful engineers — not because they&#39;re incapable of moving fast, but because they&#39;ve been explicitly configured to know when not to.</p>
+</article>
+<button class="share-button" type="button">↗ Share</button>
+<script src="/assets/share.js" defer></script>
+<div class="subscribe-block">
+    <p class="subscribe-label">More like this in your inbox</p>
+    <iframe title="Subscribe by email" width="540" height="270" src="https://e66acbad.sibforms.com/serve/MUIFALrrjAC76CNXjVLpzaS2--GmEkw2SuBgQCIqUJ7xBiloiEBkMAWC0vylSwBxa3x0wgu0oPq0Pi-3MguJ79dwl62eC7lLmgfWxzwrVOhZpSqvOU7SBeHS9P23jO-3T93vUY58MmoGakIA4QiO6gyLVNn62wgr9g0ppMXINunuKHDi2zTxtCznaSj0SvbBm0vjYzCzRGa2gbTsfQ==" frameborder="0" scrolling="auto" allowfullscreen style="display:block;margin-left:auto;margin-right:auto;max-width:100%;"></iframe>
+</div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>yonatan.korem@gmail.com</p>
+            <p><a href="https://github.com/yonatankorem">github.com/yonatankorem</a></p>
+        </div>
+    </footer>
+
+</body>
+</html>
