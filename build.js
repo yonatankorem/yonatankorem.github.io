@@ -4,7 +4,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { marked } from 'marked';
 
+const SITE = 'https://yonatankorem.github.io';
 const AUTHOR = 'Yonatan Korem';
+const TAGLINE = 'Software architect writing about software design and working with AI agents.';
 
 const read = (path) => readFileSync(path, 'utf8');
 const readJson = (path) => JSON.parse(read(path));
@@ -35,10 +37,15 @@ const SHARE = `<button class="share-button" type="button">↗ Share</button>
 const template = read('template.html');
 
 // `path` is the page's URL path, always starting and ending with a slash.
-function writePage({ path, title, head = '', content }) {
+const paths = [];
+function writePage({ path, title, description, type = 'website', head = '', content }) {
+    paths.push(path);
     const section = path.split('/')[1];
     const values = {
         title: escape(title),
+        description: escape(description),
+        url: SITE + path,
+        type,
         head,
         content,
     };
@@ -80,20 +87,25 @@ ${cards.join('\n')}
 writePage({
     path: '/',
     title: `${AUTHOR} — Software Architect`,
+    description: TAGLINE,
     content: read('home.html'),
 });
 
 writePage({
     path: '/posts/',
     title: `Posts — ${AUTHOR}`,
+    description: TAGLINE,
     content: list('Posts', posts.map(postCard)),
 });
 
 for (const post of posts) {
     writePage({
         path: `/posts/${post.slug}/`,
-        title: `${post.title} — ${AUTHOR}`,
-        head: HIGHLIGHT,
+        title: post.title,
+        description: post.description,
+        type: 'article',
+        head: `<meta property="article:published_time" content="${post.date}">
+    ${HIGHLIGHT}`,
         content: `<a href="/posts/" class="back-link">← posts</a>
 <article class="prose" style="padding-top: 24px;">
 ${renderMarkdown(`posts/${post.slug}.md`)}</article>
@@ -105,13 +117,15 @@ ${SUBSCRIBE}`,
 writePage({
     path: '/projects/',
     title: `Projects — ${AUTHOR}`,
+    description: `Projects by ${AUTHOR}.`,
     content: list('Projects', projects.map(projectCard)),
 });
 
 for (const project of projects) {
     writePage({
         path: `/projects/${project.slug}/`,
-        title: `${project.name} — ${AUTHOR}`,
+        title: project.name,
+        description: `A project by ${AUTHOR}.`,
         head: HIGHLIGHT,
         content: `<a href="/projects/" class="back-link">← projects</a>
 ${projectHeader(project)}
@@ -125,6 +139,33 @@ ${SUBSCRIBE}`,
 writePage({
     path: '/about/',
     title: `About — ${AUTHOR}`,
+    description: `About ${AUTHOR}, software architect and principal engineer.`,
     content: `<div class="prose">
 ${renderMarkdown('ABOUT_ME.md')}</div>`,
 });
+
+write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>${AUTHOR}</title>
+<link>${SITE}/</link>
+<description>${TAGLINE}</description>
+<language>en</language>
+<atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
+${posts.map((p) => `<item>
+<title>${escape(p.title)}</title>
+<link>${SITE}/posts/${p.slug}/</link>
+<guid>${SITE}/posts/${p.slug}/</guid>
+<pubDate>${new Date(p.date).toUTCString()}</pubDate>
+<description>${escape(p.description)}</description>
+<content:encoded>${escape(renderMarkdown(`posts/${p.slug}.md`))}</content:encoded>
+</item>`).join('\n')}
+</channel>
+</rss>
+`);
+
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('\n')}
+</urlset>
+`);
