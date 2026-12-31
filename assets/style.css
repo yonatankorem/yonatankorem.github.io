@@ -111,28 +111,6 @@ h2 {
     margin-bottom: 24px;
 }
 
-/* Meta project box */
-.meta-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent-dim);
-    border-radius: 4px;
-    padding: 24px;
-}
-.meta-box h3 {
-    font-size: 1rem;
-    margin-bottom: 10px;
-}
-.meta-box p {
-    color: var(--text-muted);
-    font-size: 0.92rem;
-}
-.meta-box .meta-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 16px;
-}
 .tag {
     font-family: var(--mono);
     font-size: 0.75rem;
