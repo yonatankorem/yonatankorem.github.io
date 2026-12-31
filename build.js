@@ -6,7 +6,7 @@ import { marked } from 'marked';
 
 const SITE = 'https://yonatankorem.github.io';
 const AUTHOR = 'Yonatan Korem';
-const TAGLINE = 'Software architect writing about software design and working with AI agents.';
+const TAGLINE = 'Software design and putting AI agents to work, in the codebase and across the whole company.';
 
 const read = (path) => readFileSync(path, 'utf8');
 const readJson = (path) => JSON.parse(read(path));
