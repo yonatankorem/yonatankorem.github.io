@@ -141,7 +141,7 @@ ${SUBSCRIBE}`,
 writePage({
     path: '/about/',
     title: `About — ${AUTHOR}`,
-    description: `About ${AUTHOR}, software architect and principal engineer.`,
+    description: `Who ${AUTHOR} is and what he writes about.`,
     content: `<div class="prose">
 ${renderMarkdown('ABOUT_ME.md')}</div>`,
 });
