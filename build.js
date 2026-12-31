@@ -142,7 +142,7 @@ writePage({
     path: '/about/',
     title: `About — ${AUTHOR}`,
     description: `Who ${AUTHOR} is and what he writes about.`,
-    content: `<div class="prose">
+    content: `<div class="prose" style="padding: 56px 0;">
 ${renderMarkdown('ABOUT_ME.md')}</div>`,
 });
 
