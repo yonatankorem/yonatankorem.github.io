@@ -1,5 +1,5 @@
-# The Tests Passed. The Recipe Was Still Wrong.
-## Choosing a model for each half of one AI feature, and why the second half needed a blind test
+# How a Blind Test Helped Me Choose an LLM
+## Picking models to extract and translate recipes
 
 ---
 
@@ -7,7 +7,7 @@ I'm building an app that stores recipes as cookbooks on a shelf, in Hebrew and E
 
 I wanted a button. Give it a link, get back a clean recipe, in Hebrew if you want it.
 
-## One button, two jobs
+## Splitting the prompt in two
 
 It started as a single prompt that tried to convert the contents of a webpage into the structured JSON the app can import, in either English or Hebrew. But the model had trouble doing two jobs at once. Only the higher end models got decent results.
 
@@ -20,7 +20,7 @@ These look like two steps of the same job, but they need opposite behaviors. Ext
 
 If this sounds like the Single Responsibility Principle, it is. The payoff is also the same: each part can be tested on its own. When a combined prompt gets a line wrong, did it misread the page or mistranslate it? With two calls, I tested translation on extractions I already knew were correct. It also meant that each job could use a different model.
 
-## Extraction: fix the prompt before you upgrade the model
+## Extracting the recipe
 
 Extraction has a right answer, and it is sitting on the page. That makes it easy to test.
 
@@ -42,7 +42,7 @@ Haiku then passed all three pages, including one the prompt had never been tuned
 
 Harder pages found new problems, which required some judgment: what should be fixed with more instructions, and what is such an edge case that including it in the prompt would over-fit.
 
-## Translation: no right answer to compare against
+## Translating it to Hebrew
 
 Translation needed a different approach, because there is no single right answer to compare against. Two good translations of the same step can share almost no words. I couldn't write the expected answer in advance and have a script look for it.
 
@@ -62,25 +62,25 @@ Every model had wrong lines, including Sonnet and Opus, which had passed every c
 
 I needed the blind part. I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.
 
-## Too close to call, so price decided
+## Choosing between Sonnet and Opus
 
 Haiku was out. Its problems were spread everywhere. Sonnet and Opus were too close to call, so I handed them increasingly complex recipes, and every round the prompt was sharpened until only edge cases remained.
 
 It was still very close, but Opus costs twice as much as Sonnet. Decision made.
 
-## Splitting the job also split the bill
+## Cost
 
 The first real recipe that went through the app took 36 seconds and cost about 5 cents. Reading the entire page with Haiku was less than half a cent of that. Almost all the rest was Sonnet, translating a much smaller input.
 
 That is the practical argument for splitting the job. One prompt would have forced one model on both halves: either I overpay for copying, or I get bad Hebrew.
 
-## What I didn't prove
+## Limitations
 
 This was not a scientific study. It was one reader, a handful of pages, and one run per recipe in the blind rounds. I kept improving the prompts afterwards, and not every version was tested against every page. Two wrong lines against one is not a statistic.
 
 But it is far better than glancing at a few outputs and picking a favorite, and it didn't take long. I know why each model is there, and when a new one comes out, I have the pages, the answers, and the scripts waiting for it.
 
-## Code checks what it can, an expert checks the rest
+## What I'd do again
 
 If you take one thing from this, don't make it the models I picked. Those will be outdated soon enough. Take the order of things: split the work until each part has one definition of "right", write that definition down before you see an answer where you can, and let code check everything that code can check.
 

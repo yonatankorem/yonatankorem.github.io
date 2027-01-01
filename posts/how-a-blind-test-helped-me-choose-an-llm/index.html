@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Tests Passed. The Recipe Was Still Wrong.</title>
-    <meta name="description" content="Choosing a model for each half of a small AI feature, with scripts, a blind review, and the cheapest model that is good enough">
+    <title>How a Blind Test Helped Me Choose an LLM</title>
+    <meta name="description" content="Picking models to extract and translate recipes for a cookbook app">
     <meta name="author" content="Yonatan Korem">
-    <link rel="canonical" href="https://yonatankorem.github.io/posts/the-tests-passed-the-recipe-was-still-wrong/">
-    <meta property="og:title" content="The Tests Passed. The Recipe Was Still Wrong.">
-    <meta property="og:description" content="Choosing a model for each half of a small AI feature, with scripts, a blind review, and the cheapest model that is good enough">
-    <meta property="og:url" content="https://yonatankorem.github.io/posts/the-tests-passed-the-recipe-was-still-wrong/">
+    <link rel="canonical" href="https://yonatankorem.github.io/posts/how-a-blind-test-helped-me-choose-an-llm/">
+    <meta property="og:title" content="How a Blind Test Helped Me Choose an LLM">
+    <meta property="og:description" content="Picking models to extract and translate recipes for a cookbook app">
+    <meta property="og:url" content="https://yonatankorem.github.io/posts/how-a-blind-test-helped-me-choose-an-llm/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Yonatan Korem">
     <meta property="og:image" content="https://yonatankorem.github.io/assets/icon-512.png">
@@ -49,12 +49,12 @@
         <div class="container">
 <a href="/posts/" class="back-link">← posts</a>
 <article class="prose" style="padding-top: 24px;">
-<h1>The Tests Passed. The Recipe Was Still Wrong.</h1>
-<h2>Choosing a model for each half of one AI feature, and why the second half needed a blind test</h2>
+<h1>How a Blind Test Helped Me Choose an LLM</h1>
+<h2>Picking models to extract and translate recipes</h2>
 <hr>
 <p>I&#39;m building an app that stores recipes as cookbooks on a shelf, in Hebrew and English. You can save a link to a recipe, but a link is a terrible thing to cook from. The recipe is buried under menus, ads, the author&#39;s life story, and a few hundred comments. It is often in English, and measured in pounds and ounces, which are no help in an Israeli kitchen.</p>
 <p>I wanted a button. Give it a link, get back a clean recipe, in Hebrew if you want it.</p>
-<h2>One button, two jobs</h2>
+<h2>Splitting the prompt in two</h2>
 <p>It started as a single prompt that tried to convert the contents of a webpage into the structured JSON the app can import, in either English or Hebrew. But the model had trouble doing two jobs at once. Only the higher end models got decent results.</p>
 <p>Instead, I broke it down into two distinct jobs with two separate prompts:</p>
 <ol>
@@ -63,7 +63,7 @@
 </ol>
 <p>These look like two steps of the same job, but they need opposite behaviors. Extraction should be literal. Copy the sentence, don&#39;t improve it. Translation can&#39;t be literal, because a word-for-word Hebrew recipe reads badly at best and ruins dinner at worst.</p>
 <p>If this sounds like the Single Responsibility Principle, it is. The payoff is also the same: each part can be tested on its own. When a combined prompt gets a line wrong, did it misread the page or mistranslate it? With two calls, I tested translation on extractions I already knew were correct. It also meant that each job could use a different model.</p>
-<h2>Extraction: fix the prompt before you upgrade the model</h2>
+<h2>Extracting the recipe</h2>
 <p>Extraction has a right answer, and it is sitting on the page. That makes it easy to test.</p>
 <p>For every test page, the expected answer was written before any model saw the page: each ingredient, each amount, the key phrases of each step.</p>
 <p>The order matters. Once you&#39;ve read a fluent answer, it is very easy to convince yourself it is what you wanted all along.</p>
@@ -74,7 +74,7 @@
 <p>I could have stopped there and picked Opus. But the mistakes seemed like the LLM was getting a vague task and doing its best. The prompt had to be modified. Be more explicit. Copy whole sentences word for word. Keep a step even when the top already mentions its temperature. Ignore the comments, even the useful ones.</p>
 <p>Haiku then passed all three pages, including one the prompt had never been tuned on.</p>
 <p>Harder pages found new problems, which required some judgment: what should be fixed with more instructions, and what is such an edge case that including it in the prompt would over-fit.</p>
-<h2>Translation: no right answer to compare against</h2>
+<h2>Translating it to Hebrew</h2>
 <p>Translation needed a different approach, because there is no single right answer to compare against. Two good translations of the same step can share almost no words. I couldn&#39;t write the expected answer in advance and have a script look for it.</p>
 <p>A script would verify the translation of measurements and look for keywords, but I had to review the translation itself by hand. If Opus made the wrong translation, Opus wouldn&#39;t necessarily notice that it was wrong. But to do it properly, I would have to do it blind.</p>
 <p>The same three models translated two recipes. I marked every line as right, clumsy, or wrong, without knowing which model wrote it. 58 lines per model:</p>
@@ -109,16 +109,16 @@
 <p>Every model had wrong lines, including Sonnet and Opus, which had passed every check in the script.</p>
 <p>&quot;Chill the dough&quot; became a Hebrew verb that can also mean &quot;leave it on the counter until it cools&quot;. &quot;Taller rather than wide&quot; became &quot;tall and not wide&quot;. &quot;Combine in the food processor&quot; gained an extra &quot;and mix&quot;, so a cook would mix everything by hand first. &quot;2 ⅔ cups&quot; had all the right digits, but in a right-to-left sentence it reads as two thirds and two.</p>
 <p>I needed the blind part. I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.</p>
-<h2>Too close to call, so price decided</h2>
+<h2>Choosing between Sonnet and Opus</h2>
 <p>Haiku was out. Its problems were spread everywhere. Sonnet and Opus were too close to call, so I handed them increasingly complex recipes, and every round the prompt was sharpened until only edge cases remained.</p>
 <p>It was still very close, but Opus costs twice as much as Sonnet. Decision made.</p>
-<h2>Splitting the job also split the bill</h2>
+<h2>Cost</h2>
 <p>The first real recipe that went through the app took 36 seconds and cost about 5 cents. Reading the entire page with Haiku was less than half a cent of that. Almost all the rest was Sonnet, translating a much smaller input.</p>
 <p>That is the practical argument for splitting the job. One prompt would have forced one model on both halves: either I overpay for copying, or I get bad Hebrew.</p>
-<h2>What I didn&#39;t prove</h2>
+<h2>Limitations</h2>
 <p>This was not a scientific study. It was one reader, a handful of pages, and one run per recipe in the blind rounds. I kept improving the prompts afterwards, and not every version was tested against every page. Two wrong lines against one is not a statistic.</p>
 <p>But it is far better than glancing at a few outputs and picking a favorite, and it didn&#39;t take long. I know why each model is there, and when a new one comes out, I have the pages, the answers, and the scripts waiting for it.</p>
-<h2>Code checks what it can, an expert checks the rest</h2>
+<h2>What I&#39;d do again</h2>
 <p>If you take one thing from this, don&#39;t make it the models I picked. Those will be outdated soon enough. Take the order of things: split the work until each part has one definition of &quot;right&quot;, write that definition down before you see an answer where you can, and let code check everything that code can check.</p>
 <p>Everything that isn&#39;t verifiable with code needs a domain expert to validate. Here it was the translation of recipes, which I was capable of handling. And just like in a real scientific experiment, you&#39;d want to do it blind. People have already developed opinions on which models they like and don&#39;t like.</p>
 </article>
