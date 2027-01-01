@@ -13,7 +13,7 @@
 <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
 <description>Choosing a model for each half of a small AI feature, with scripts, a blind review, and the cheapest model that is good enough</description>
 <content:encoded>&lt;h1&gt;The Tests Passed. The Recipe Was Still Wrong.&lt;/h1&gt;
-&lt;h2&gt;How I picked a model for each half of a small AI feature, and why I had to read the Hebrew myself&lt;/h2&gt;
+&lt;h2&gt;Choosing a model for each half of one AI feature, and why the second half needed a blind test&lt;/h2&gt;
 &lt;hr&gt;
 &lt;p&gt;I&amp;#39;m building an app that stores recipes as cookbooks on a shelf, in Hebrew and English. You can save a link to a recipe, but a link is a terrible thing to cook from. The recipe is buried under menus, ads, the author&amp;#39;s life story, and a few hundred comments. It is often in English, and measured in pounds and ounces, which are no help in an Israeli kitchen.&lt;/p&gt;
 &lt;p&gt;I wanted a button. Give it a link, get back a clean recipe, in Hebrew if you want it.&lt;/p&gt;
@@ -37,7 +37,7 @@
 &lt;p&gt;I could have stopped there and picked Opus. But the mistakes seemed like the LLM was getting a vague task and doing its best. The prompt had to be modified. Be more explicit. Copy whole sentences word for word. Keep a step even when the top already mentions its temperature. Ignore the comments, even the useful ones.&lt;/p&gt;
 &lt;p&gt;Haiku then passed all three pages, including one the prompt had never been tuned on.&lt;/p&gt;
 &lt;p&gt;Harder pages found new problems, which required some judgment: what should be fixed with more instructions, and what is such an edge case that including it in the prompt would over-fit.&lt;/p&gt;
-&lt;h2&gt;Translation: where the script went blind&lt;/h2&gt;
+&lt;h2&gt;Translation: no right answer to compare against&lt;/h2&gt;
 &lt;p&gt;Translation needed a different approach, because there is no single right answer to compare against. Two good translations of the same step can share almost no words. I couldn&amp;#39;t write the expected answer in advance and have a script look for it.&lt;/p&gt;
 &lt;p&gt;A script would verify the translation of measurements and look for keywords, but I had to review the translation itself by hand. If Opus made the wrong translation, Opus wouldn&amp;#39;t necessarily notice that it was wrong. But to do it properly, I would have to do it blind.&lt;/p&gt;
 &lt;p&gt;The same three models translated two recipes. I marked every line as right, clumsy, or wrong, without knowing which model wrote it. 58 lines per model:&lt;/p&gt;
@@ -72,16 +72,16 @@
 &lt;p&gt;Every model had wrong lines, including Sonnet and Opus, which had passed every check in the script.&lt;/p&gt;
 &lt;p&gt;&amp;quot;Chill the dough&amp;quot; became a Hebrew verb that can also mean &amp;quot;leave it on the counter until it cools&amp;quot;. &amp;quot;Taller rather than wide&amp;quot; became &amp;quot;tall and not wide&amp;quot;. &amp;quot;Combine in the food processor&amp;quot; gained an extra &amp;quot;and mix&amp;quot;, so a cook would mix everything by hand first. &amp;quot;2 ⅔ cups&amp;quot; had all the right digits, but in a right-to-left sentence it reads as two thirds and two.&lt;/p&gt;
 &lt;p&gt;I needed the blind part. I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.&lt;/p&gt;
-&lt;h2&gt;Turning marks into rules&lt;/h2&gt;
+&lt;h2&gt;Too close to call, so price decided&lt;/h2&gt;
 &lt;p&gt;Haiku was out. Its problems were spread everywhere. Sonnet and Opus were too close to call, so I handed them increasingly complex recipes, and every round the prompt was sharpened until only edge cases remained.&lt;/p&gt;
 &lt;p&gt;It was still very close, but Opus costs twice as much as Sonnet. Decision made.&lt;/p&gt;
-&lt;h2&gt;What it cost&lt;/h2&gt;
+&lt;h2&gt;Splitting the job also split the bill&lt;/h2&gt;
 &lt;p&gt;The first real recipe that went through the app took 36 seconds and cost about 5 cents. Reading the entire page with Haiku was less than half a cent of that. Almost all the rest was Sonnet, translating a much smaller input.&lt;/p&gt;
 &lt;p&gt;That is the practical argument for splitting the job. One prompt would have forced one model on both halves: either I overpay for copying, or I get bad Hebrew.&lt;/p&gt;
 &lt;h2&gt;What I didn&amp;#39;t prove&lt;/h2&gt;
 &lt;p&gt;This was not a scientific study. It was one reader, a handful of pages, and one run per recipe in the blind rounds. I kept improving the prompts afterwards, and not every version was tested against every page. Two wrong lines against one is not a statistic.&lt;/p&gt;
 &lt;p&gt;But it is far better than glancing at a few outputs and picking a favorite, and it didn&amp;#39;t take long. I know why each model is there, and when a new one comes out, I have the pages, the answers, and the scripts waiting for it.&lt;/p&gt;
-&lt;h2&gt;Read the output&lt;/h2&gt;
+&lt;h2&gt;Code checks what it can, an expert checks the rest&lt;/h2&gt;
 &lt;p&gt;If you take one thing from this, don&amp;#39;t make it the models I picked. Those will be outdated soon enough. Take the order of things: split the work until each part has one definition of &amp;quot;right&amp;quot;, write that definition down before you see an answer where you can, and let code check everything that code can check.&lt;/p&gt;
 &lt;p&gt;Everything that isn&amp;#39;t verifiable with code needs a domain expert to validate. Here it was the translation of recipes, which I was capable of handling. And just like in a real scientific experiment, you&amp;#39;d want to do it blind. People have already developed opinions on which models they like and don&amp;#39;t like.&lt;/p&gt;
 </content:encoded>
