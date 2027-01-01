@@ -1,5 +1,11 @@
 [
   {
+    "slug": "the-tests-passed-the-recipe-was-still-wrong",
+    "title": "The Tests Passed. The Recipe Was Still Wrong.",
+    "date": "2027-01-01",
+    "description": "Choosing a model for each half of a small AI feature, with scripts, a blind review, and the cheapest model that is good enough"
+  },
+  {
     "slug": "inheritance-is-the-easy-path-into-the-wrong-place",
     "title": "Inheritance Is The Easy Path Into The Wrong Place",
     "date": "2026-06-24",
