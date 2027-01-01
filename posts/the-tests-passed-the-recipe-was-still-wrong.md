@@ -1,5 +1,5 @@
 # The Tests Passed. The Recipe Was Still Wrong.
-## How I picked a model for each half of a small AI feature, and why I had to read the Hebrew myself
+## Choosing a model for each half of one AI feature, and why the second half needed a blind test
 
 ---
 
@@ -42,7 +42,7 @@ Haiku then passed all three pages, including one the prompt had never been tuned
 
 Harder pages found new problems, which required some judgment: what should be fixed with more instructions, and what is such an edge case that including it in the prompt would over-fit.
 
-## Translation: where the script went blind
+## Translation: no right answer to compare against
 
 Translation needed a different approach, because there is no single right answer to compare against. Two good translations of the same step can share almost no words. I couldn't write the expected answer in advance and have a script look for it.
 
@@ -62,13 +62,13 @@ Every model had wrong lines, including Sonnet and Opus, which had passed every c
 
 I needed the blind part. I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.
 
-## Turning marks into rules
+## Too close to call, so price decided
 
 Haiku was out. Its problems were spread everywhere. Sonnet and Opus were too close to call, so I handed them increasingly complex recipes, and every round the prompt was sharpened until only edge cases remained.
 
 It was still very close, but Opus costs twice as much as Sonnet. Decision made.
 
-## What it cost
+## Splitting the job also split the bill
 
 The first real recipe that went through the app took 36 seconds and cost about 5 cents. Reading the entire page with Haiku was less than half a cent of that. Almost all the rest was Sonnet, translating a much smaller input.
 
@@ -80,7 +80,7 @@ This was not a scientific study. It was one reader, a handful of pages, and one 
 
 But it is far better than glancing at a few outputs and picking a favorite, and it didn't take long. I know why each model is there, and when a new one comes out, I have the pages, the answers, and the scripts waiting for it.
 
-## Read the output
+## Code checks what it can, an expert checks the rest
 
 If you take one thing from this, don't make it the models I picked. Those will be outdated soon enough. Take the order of things: split the work until each part has one definition of "right", write that definition down before you see an answer where you can, and let code check everything that code can check.
 
