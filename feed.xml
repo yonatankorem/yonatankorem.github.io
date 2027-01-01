@@ -11,7 +11,7 @@
 <link>https://yonatankorem.github.io/posts/how-a-blind-test-helped-me-choose-an-llm/</link>
 <guid>https://yonatankorem.github.io/posts/how-a-blind-test-helped-me-choose-an-llm/</guid>
 <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
-<description>Picking models to extract and translate recipes for a cookbook app</description>
+<description>I expected the most expensive model to win, so I graded the translations without knowing which was which.</description>
 <content:encoded>&lt;h1&gt;How a Blind Test Helped Me Choose an LLM&lt;/h1&gt;
 &lt;h2&gt;Picking models to extract and translate recipes&lt;/h2&gt;
 &lt;hr&gt;
@@ -32,14 +32,14 @@
 &lt;p&gt;The order matters. Once you&amp;#39;ve read a fluent answer, it is very easy to convince yourself it is what you wanted all along.&lt;/p&gt;
 &lt;p&gt;A plain script did the scoring. No LLM as a judge. Are all the ingredients there? Are the amounts exactly as written? Are the steps in order? Is there a run of words that doesn&amp;#39;t appear on the page, which means the model made something up?&lt;/p&gt;
 &lt;p&gt;The rule for choosing was simple: the cheapest model that is good enough wins. Each model got three runs per page, because a model that is right two times out of three is not right.&lt;/p&gt;
-&lt;p&gt;The same prompt went to three models: Haiku, Sonnet, and Opus.&lt;/p&gt;
+&lt;p&gt;The same prompt went to three models: Haiku 5.5, Sonnet 5.6, and Opus 5.6.&lt;/p&gt;
 &lt;p&gt;Opus passed both of the first pages. Sonnet was nearly there, with an occasional stray line from the story. Haiku got every ingredient, but in one run it dropped the step that says to heat the oven. It had already written the temperature at the top, so it seems to have decided that was enough. It also liked to rewrite the author&amp;#39;s notes in its own words.&lt;/p&gt;
 &lt;p&gt;I could have stopped there and picked Opus. But the mistakes seemed like the LLM was getting a vague task and doing its best. The prompt had to be modified. Be more explicit. Copy whole sentences word for word. Keep a step even when the top already mentions its temperature. Ignore the comments, even the useful ones.&lt;/p&gt;
 &lt;p&gt;Haiku then passed all three pages, including one the prompt had never been tuned on.&lt;/p&gt;
 &lt;p&gt;Harder pages found new problems, which required some judgment: what should be fixed with more instructions, and what is such an edge case that including it in the prompt would over-fit.&lt;/p&gt;
 &lt;h2&gt;Translating it to Hebrew&lt;/h2&gt;
 &lt;p&gt;Translation needed a different approach, because there is no single right answer to compare against. Two good translations of the same step can share almost no words. I couldn&amp;#39;t write the expected answer in advance and have a script look for it.&lt;/p&gt;
-&lt;p&gt;A script would verify the translation of measurements and look for keywords, but I had to review the translation itself by hand. If Opus made the wrong translation, Opus wouldn&amp;#39;t necessarily notice that it was wrong. But to do it properly, I would have to do it blind.&lt;/p&gt;
+&lt;p&gt;A script would verify the translation of measurements and look for keywords, but I had to review the translation itself by hand. An LLM judge wouldn&amp;#39;t help: if Opus made the wrong translation, Opus wouldn&amp;#39;t necessarily notice. But to do it properly, I would have to do it blind.&lt;/p&gt;
 &lt;p&gt;The same three models translated two recipes. I marked every line as right, clumsy, or wrong, without knowing which model wrote it. 58 lines per model:&lt;/p&gt;
 &lt;table&gt;
 &lt;thead&gt;
@@ -70,11 +70,23 @@
 &lt;/tr&gt;
 &lt;/tbody&gt;&lt;/table&gt;
 &lt;p&gt;Every model had wrong lines, including Sonnet and Opus, which had passed every check in the script.&lt;/p&gt;
-&lt;p&gt;&amp;quot;Chill the dough&amp;quot; became a Hebrew verb that can also mean &amp;quot;leave it on the counter until it cools&amp;quot;. &amp;quot;Taller rather than wide&amp;quot; became &amp;quot;tall and not wide&amp;quot;. &amp;quot;Combine in the food processor&amp;quot; gained an extra &amp;quot;and mix&amp;quot;, so a cook would mix everything by hand first. &amp;quot;2 ⅔ cups&amp;quot; had all the right digits, but in a right-to-left sentence it reads as two thirds and two.&lt;/p&gt;
-&lt;p&gt;I needed the blind part. I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.&lt;/p&gt;
+&lt;p&gt;Some mistakes were absurd:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&amp;quot;Coconut milk&amp;quot; became &amp;quot;milk of coconut&amp;quot;.&lt;/li&gt;
+&lt;li&gt;A pot of water became &amp;quot;16 cups of water&amp;quot;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Some were subtle:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&amp;quot;Chill the dough overnight&amp;quot; became &amp;quot;let the dough cool overnight&amp;quot;, which can be read as leaving it on the counter instead of putting it in the fridge.&lt;/li&gt;
+&lt;li&gt;&amp;quot;2 ⅔ cups&amp;quot; had all the right digits, but in a right-to-left sentence it reads as two thirds and two.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;And some were understandable:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&amp;quot;Several inches&amp;quot; became &amp;quot;10 cm&amp;quot;. It isn&amp;#39;t wrong, but the model guessed a value. &amp;quot;Around 10 cm&amp;quot; would have kept it vague, like the original.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h2&gt;Choosing between Sonnet and Opus&lt;/h2&gt;
 &lt;p&gt;Haiku was out. Its problems were spread everywhere. Sonnet and Opus were too close to call, so I handed them increasingly complex recipes, and every round the prompt was sharpened until only edge cases remained.&lt;/p&gt;
-&lt;p&gt;It was still very close, but Opus costs twice as much as Sonnet. Decision made.&lt;/p&gt;
+&lt;p&gt;It was still very close, but Opus costs twice as much as Sonnet. Decision made: Haiku extracts, Sonnet translates.&lt;/p&gt;
 &lt;h2&gt;Cost&lt;/h2&gt;
 &lt;p&gt;The first real recipe that went through the app took 36 seconds and cost about 5 cents. Reading the entire page with Haiku was less than half a cent of that. Almost all the rest was Sonnet, translating a much smaller input.&lt;/p&gt;
 &lt;p&gt;That is the practical argument for splitting the job. One prompt would have forced one model on both halves: either I overpay for copying, or I get bad Hebrew.&lt;/p&gt;
@@ -83,7 +95,8 @@
 &lt;p&gt;But it is far better than glancing at a few outputs and picking a favorite, and it didn&amp;#39;t take long. I know why each model is there, and when a new one comes out, I have the pages, the answers, and the scripts waiting for it.&lt;/p&gt;
 &lt;h2&gt;What I&amp;#39;d do again&lt;/h2&gt;
 &lt;p&gt;If you take one thing from this, don&amp;#39;t make it the models I picked. Those will be outdated soon enough. Take the order of things: split the work until each part has one definition of &amp;quot;right&amp;quot;, write that definition down before you see an answer where you can, and let code check everything that code can check.&lt;/p&gt;
-&lt;p&gt;Everything that isn&amp;#39;t verifiable with code needs a domain expert to validate. Here it was the translation of recipes, which I was capable of handling. And just like in a real scientific experiment, you&amp;#39;d want to do it blind. People have already developed opinions on which models they like and don&amp;#39;t like.&lt;/p&gt;
+&lt;p&gt;Everything that isn&amp;#39;t verifiable with code needs a domain expert to validate. Here it was the translation of recipes, which I was capable of handling. And just like in a real scientific experiment, you&amp;#39;d want to do it blind.&lt;/p&gt;
+&lt;p&gt;I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.&lt;/p&gt;
 </content:encoded>
 </item>
 <item>

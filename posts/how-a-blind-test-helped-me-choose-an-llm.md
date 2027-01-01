@@ -32,7 +32,7 @@ A plain script did the scoring. No LLM as a judge. Are all the ingredients there
 
 The rule for choosing was simple: the cheapest model that is good enough wins. Each model got three runs per page, because a model that is right two times out of three is not right.
 
-The same prompt went to three models: Haiku, Sonnet, and Opus.
+The same prompt went to three models: Haiku 5.5, Sonnet 5.6, and Opus 5.6.
 
 Opus passed both of the first pages. Sonnet was nearly there, with an occasional stray line from the story. Haiku got every ingredient, but in one run it dropped the step that says to heat the oven. It had already written the temperature at the top, so it seems to have decided that was enough. It also liked to rewrite the author's notes in its own words.
 
@@ -46,7 +46,7 @@ Harder pages found new problems, which required some judgment: what should be fi
 
 Translation needed a different approach, because there is no single right answer to compare against. Two good translations of the same step can share almost no words. I couldn't write the expected answer in advance and have a script look for it.
 
-A script would verify the translation of measurements and look for keywords, but I had to review the translation itself by hand. If Opus made the wrong translation, Opus wouldn't necessarily notice that it was wrong. But to do it properly, I would have to do it blind.
+A script would verify the translation of measurements and look for keywords, but I had to review the translation itself by hand. An LLM judge wouldn't help: if Opus made the wrong translation, Opus wouldn't necessarily notice. But to do it properly, I would have to do it blind.
 
 The same three models translated two recipes. I marked every line as right, clumsy, or wrong, without knowing which model wrote it. 58 lines per model:
 
@@ -58,15 +58,25 @@ The same three models translated two recipes. I marked every line as right, clum
 
 Every model had wrong lines, including Sonnet and Opus, which had passed every check in the script.
 
-"Chill the dough" became a Hebrew verb that can also mean "leave it on the counter until it cools". "Taller rather than wide" became "tall and not wide". "Combine in the food processor" gained an extra "and mix", so a cook would mix everything by hand first. "2 ⅔ cups" had all the right digits, but in a right-to-left sentence it reads as two thirds and two.
+Some mistakes were absurd:
 
-I needed the blind part. I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.
+- "Coconut milk" became "milk of coconut".
+- A pot of water became "16 cups of water".
+
+Some were subtle:
+
+- "Chill the dough overnight" became "let the dough cool overnight", which can be read as leaving it on the counter instead of putting it in the fridge.
+- "2 ⅔ cups" had all the right digits, but in a right-to-left sentence it reads as two thirds and two.
+
+And some were understandable:
+
+- "Several inches" became "10 cm". It isn't wrong, but the model guessed a value. "Around 10 cm" would have kept it vague, like the original.
 
 ## Choosing between Sonnet and Opus
 
 Haiku was out. Its problems were spread everywhere. Sonnet and Opus were too close to call, so I handed them increasingly complex recipes, and every round the prompt was sharpened until only edge cases remained.
 
-It was still very close, but Opus costs twice as much as Sonnet. Decision made.
+It was still very close, but Opus costs twice as much as Sonnet. Decision made: Haiku extracts, Sonnet translates.
 
 ## Cost
 
@@ -84,4 +94,6 @@ But it is far better than glancing at a few outputs and picking a favorite, and 
 
 If you take one thing from this, don't make it the models I picked. Those will be outdated soon enough. Take the order of things: split the work until each part has one definition of "right", write that definition down before you see an answer where you can, and let code check everything that code can check.
 
-Everything that isn't verifiable with code needs a domain expert to validate. Here it was the translation of recipes, which I was capable of handling. And just like in a real scientific experiment, you'd want to do it blind. People have already developed opinions on which models they like and don't like.
+Everything that isn't verifiable with code needs a domain expert to validate. Here it was the translation of recipes, which I was capable of handling. And just like in a real scientific experiment, you'd want to do it blind.
+
+I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.
