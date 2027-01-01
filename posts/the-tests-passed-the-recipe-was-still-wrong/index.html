@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Tests Passed. The Recipe Was Still Wrong.</title>
+    <meta name="description" content="Choosing a model for each half of a small AI feature, with scripts, a blind review, and the cheapest model that is good enough">
+    <meta name="author" content="Yonatan Korem">
+    <link rel="canonical" href="https://yonatankorem.github.io/posts/the-tests-passed-the-recipe-was-still-wrong/">
+    <meta property="og:title" content="The Tests Passed. The Recipe Was Still Wrong.">
+    <meta property="og:description" content="Choosing a model for each half of a small AI feature, with scripts, a blind review, and the cheapest model that is good enough">
+    <meta property="og:url" content="https://yonatankorem.github.io/posts/the-tests-passed-the-recipe-was-still-wrong/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Yonatan Korem">
+    <meta property="og:image" content="https://yonatankorem.github.io/assets/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <link rel="alternate" type="application/rss+xml" title="Yonatan Korem" href="/feed.xml">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/assets/style.css">
+    <meta property="article:published_time" content="2027-01-01">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</head>
+<body>
+
+    <nav>
+        <div class="container">
+            <a href="/" class="nav-name">
+                <svg width="26" height="24" viewBox="0 0 84 78" aria-hidden="true">
+                    <polygon points="42,0 84,23 42,46 0,23" fill="#60A5FA" fill-opacity="0.55"/>
+                    <polygon points="42,16 84,39 42,62 0,39" fill="#60A5FA" fill-opacity="0.74"/>
+                    <polygon points="42,32 84,55 42,78 0,55" fill="#60A5FA" fill-opacity="0.95"/>
+                </svg>
+                <span class="nav-wordmark">yonatan<span>.korem</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="/posts/" class="active">Posts</a>
+                <a href="/projects/">Projects</a>
+                <a href="/about/">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+<a href="/posts/" class="back-link">← posts</a>
+<article class="prose" style="padding-top: 24px;">
+<h1>The Tests Passed. The Recipe Was Still Wrong.</h1>
+<h2>How I picked a model for each half of a small AI feature, and why I had to read the Hebrew myself</h2>
+<hr>
+<p>I&#39;m building an app that stores recipes as cookbooks on a shelf, in Hebrew and English. You can save a link to a recipe, but a link is a terrible thing to cook from. The recipe is buried under menus, ads, the author&#39;s life story, and a few hundred comments. It is often in English, and measured in pounds and ounces, which are no help in an Israeli kitchen.</p>
+<p>I wanted a button. Give it a link, get back a clean recipe, in Hebrew if you want it.</p>
+<h2>One button, two jobs</h2>
+<p>It started as a single prompt that tried to convert the contents of a webpage into the structured JSON the app can import, in either English or Hebrew. But the model had trouble doing two jobs at once. Only the higher end models got decent results.</p>
+<p>Instead, I broke it down into two distinct jobs with two separate prompts:</p>
+<ol>
+<li><strong>Extract</strong>: read the page and copy the recipe into structured data, in its original language.</li>
+<li><strong>Translate</strong>: take that data, never the page itself, and write it in Hebrew.</li>
+</ol>
+<p>These look like two steps of the same job, but they need opposite behaviors. Extraction should be literal. Copy the sentence, don&#39;t improve it. Translation can&#39;t be literal, because a word-for-word Hebrew recipe reads badly at best and ruins dinner at worst.</p>
+<p>If this sounds like the Single Responsibility Principle, it is. The payoff is also the same: each part can be tested on its own. When a combined prompt gets a line wrong, did it misread the page or mistranslate it? With two calls, I tested translation on extractions I already knew were correct. It also meant that each job could use a different model.</p>
+<h2>Extraction: fix the prompt before you upgrade the model</h2>
+<p>Extraction has a right answer, and it is sitting on the page. That makes it easy to test.</p>
+<p>For every test page, the expected answer was written before any model saw the page: each ingredient, each amount, the key phrases of each step.</p>
+<p>The order matters. Once you&#39;ve read a fluent answer, it is very easy to convince yourself it is what you wanted all along.</p>
+<p>A plain script did the scoring. No LLM as a judge. Are all the ingredients there? Are the amounts exactly as written? Are the steps in order? Is there a run of words that doesn&#39;t appear on the page, which means the model made something up?</p>
+<p>The rule for choosing was simple: the cheapest model that is good enough wins. Each model got three runs per page, because a model that is right two times out of three is not right.</p>
+<p>The same prompt went to three models: Haiku, Sonnet, and Opus.</p>
+<p>Opus passed both of the first pages. Sonnet was nearly there, with an occasional stray line from the story. Haiku got every ingredient, but in one run it dropped the step that says to heat the oven. It had already written the temperature at the top, so it seems to have decided that was enough. It also liked to rewrite the author&#39;s notes in its own words.</p>
+<p>I could have stopped there and picked Opus. But the mistakes seemed like the LLM was getting a vague task and doing its best. The prompt had to be modified. Be more explicit. Copy whole sentences word for word. Keep a step even when the top already mentions its temperature. Ignore the comments, even the useful ones.</p>
+<p>Haiku then passed all three pages, including one the prompt had never been tuned on.</p>
+<p>Harder pages found new problems, which required some judgment: what should be fixed with more instructions, and what is such an edge case that including it in the prompt would over-fit.</p>
+<h2>Translation: where the script went blind</h2>
+<p>Translation needed a different approach, because there is no single right answer to compare against. Two good translations of the same step can share almost no words. I couldn&#39;t write the expected answer in advance and have a script look for it.</p>
+<p>A script would verify the translation of measurements and look for keywords, but I had to review the translation itself by hand. If Opus made the wrong translation, Opus wouldn&#39;t necessarily notice that it was wrong. But to do it properly, I would have to do it blind.</p>
+<p>The same three models translated two recipes. I marked every line as right, clumsy, or wrong, without knowing which model wrote it. 58 lines per model:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Haiku</th>
+<th>Sonnet</th>
+<th>Opus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wrong</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Clumsy</td>
+<td>18</td>
+<td>6</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Fine</td>
+<td>37</td>
+<td>50</td>
+<td>52</td>
+</tr>
+</tbody></table>
+<p>Every model had wrong lines, including Sonnet and Opus, which had passed every check in the script.</p>
+<p>&quot;Chill the dough&quot; became a Hebrew verb that can also mean &quot;leave it on the counter until it cools&quot;. &quot;Taller rather than wide&quot; became &quot;tall and not wide&quot;. &quot;Combine in the food processor&quot; gained an extra &quot;and mix&quot;, so a cook would mix everything by hand first. &quot;2 ⅔ cups&quot; had all the right digits, but in a right-to-left sentence it reads as two thirds and two.</p>
+<p>I needed the blind part. I work with these models all the time, and I came in expecting Opus to win. Had I known which translation was its own, I would have gone easier on it.</p>
+<h2>Turning marks into rules</h2>
+<p>Haiku was out. Its problems were spread everywhere. Sonnet and Opus were too close to call, so I handed them increasingly complex recipes, and every round the prompt was sharpened until only edge cases remained.</p>
+<p>It was still very close, but Opus costs twice as much as Sonnet. Decision made.</p>
+<h2>What it cost</h2>
+<p>The first real recipe that went through the app took 36 seconds and cost about 5 cents. Reading the entire page with Haiku was less than half a cent of that. Almost all the rest was Sonnet, translating a much smaller input.</p>
+<p>That is the practical argument for splitting the job. One prompt would have forced one model on both halves: either I overpay for copying, or I get bad Hebrew.</p>
+<h2>What I didn&#39;t prove</h2>
+<p>This was not a scientific study. It was one reader, a handful of pages, and one run per recipe in the blind rounds. I kept improving the prompts afterwards, and not every version was tested against every page. Two wrong lines against one is not a statistic.</p>
+<p>But it is far better than glancing at a few outputs and picking a favorite, and it didn&#39;t take long. I know why each model is there, and when a new one comes out, I have the pages, the answers, and the scripts waiting for it.</p>
+<h2>Read the output</h2>
+<p>If you take one thing from this, don&#39;t make it the models I picked. Those will be outdated soon enough. Take the order of things: split the work until each part has one definition of &quot;right&quot;, write that definition down before you see an answer where you can, and let code check everything that code can check.</p>
+<p>Everything that isn&#39;t verifiable with code needs a domain expert to validate. Here it was the translation of recipes, which I was capable of handling. And just like in a real scientific experiment, you&#39;d want to do it blind. People have already developed opinions on which models they like and don&#39;t like.</p>
+</article>
+<button class="share-button" type="button">↗ Share</button>
+<script src="/assets/share.js" defer></script>
+<div class="subscribe-block">
+    <p class="subscribe-label">More like this in your inbox</p>
+    <iframe title="Subscribe by email" width="540" height="270" src="https://e66acbad.sibforms.com/serve/MUIFALrrjAC76CNXjVLpzaS2--GmEkw2SuBgQCIqUJ7xBiloiEBkMAWC0vylSwBxa3x0wgu0oPq0Pi-3MguJ79dwl62eC7lLmgfWxzwrVOhZpSqvOU7SBeHS9P23jO-3T93vUY58MmoGakIA4QiO6gyLVNn62wgr9g0ppMXINunuKHDi2zTxtCznaSj0SvbBm0vjYzCzRGa2gbTsfQ==" frameborder="0" scrolling="auto" allowfullscreen style="display:block;margin-left:auto;margin-right:auto;max-width:100%;"></iframe>
+</div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>yonatan.korem@gmail.com</p>
+            <p><a href="https://github.com/yonatankorem">github.com/yonatankorem</a> · <a href="/feed.xml">RSS</a></p>
+        </div>
+    </footer>
+    <script data-goatcounter="https://yonatankorem.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
+
+</body>
+</html>
